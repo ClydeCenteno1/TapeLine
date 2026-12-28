@@ -12,6 +12,9 @@ button{font:700 1rem Urbanist,system-ui;padding:13px 22px;border:0;border-radius
 button.q{background:var(--card);color:var(--ink)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 #act{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%)}
 #chart svg{width:100%;display:block;margin:12px 0}.bmi{display:flex;gap:3px;height:22px;margin:10px 0 4px}.bmi i{flex:1;border-radius:2px}.bmi i.at{background:#fff!important;transform:scaleY(1.45)}
+.opt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:12px;padding:14px;margin:8px 0;cursor:pointer}
+.opt:has(:checked){border-color:var(--teal)}.opt input{width:auto;margin:4px 0;accent-color:var(--teal)}.opt small{display:block}
+.tag{font-size:.75rem;background:var(--teal);color:var(--bg);border-radius:20px;padding:2px 8px;margin-left:6px;font-weight:700}a{color:var(--teal)}#tip{white-space:pre-wrap}
 dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px solid #44446a;border-radius:20px;padding:20px}dialog::backdrop{background:#000a}
 #wn{font-size:3.4rem;font-weight:800;text-align:center;border:0;background:none}input[type=range]{padding:0;border:0;accent-color:var(--teal);background:repeating-linear-gradient(90deg,#66668a 0 2px,transparent 2px 14px)}
 #cam{position:fixed;inset:0;background:#000;z-index:9;display:none}
@@ -28,8 +31,10 @@ dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px so
 <div class="card" id="remind" role="status" hidden><b style="font-size:1.05rem">Time for your weekly backup</b><br><small>Your data lives only in this browser.</small><br><button id="bk">Save backup</button><button class="q" id="later">Tomorrow</button></div><div id="chart"></div><div id="now"></div><p class="m" id="insight"></p>
 <h2>Body composition</h2><div class="card" id="res"></div><div class="card" id="bmi"></div>
 <details class="card"><summary>Enter tape measurements</summary><label>Neck (cm)<input id="neck" type="number"></label><label>Waist (cm)<input id="waist" type="number"></label><label>Hip (cm)<input id="hip" type="number"></label><button id="manual">Calculate</button><button class="q" id="calib">Calibrate camera to these</button></details>
-<h2>History</h2><div id="hist"></div></section>
-<section id="settings"><div class="row"><h1>Settings</h1><button class="q" id="back">Done</button></div><button id="edit">Edit profile</button><label><input id="hide" type="checkbox">Hide body numbers</label>
+<h2>Coach</h2><div class="card"><p id="tip" role="status">Gemini can explain your trend. Only your numbers are sent, never photos.</p><button class="q" id="ask">Ask Gemini</button></div><h2>History</h2><div id="hist"></div></section>
+<section id="settings"><div class="row"><h1>Settings</h1><button class="q" id="back">Done</button></div><button id="edit">Edit profile</button><h2>Camera model</h2><p class="m" id="device"></p><div id="models" role="radiogroup" aria-label="Camera model"></div><p class="m">Each model keeps its own calibration.</p>
+<h2>Gemini coach (optional)</h2><label>Your free API key<input id="key" type="password" autocomplete="off" placeholder="Paste key"></label><button id="ksave">Save key</button><button class="q" id="kdel">Remove</button><p class="m" id="kstate"></p>
+<p class="m"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a>. It stays in this browser and is left out of backups. On the free tier, Google may use what is sent to improve its products, and people may review it.</p><h2>Data</h2><label><input id="hide" type="checkbox">Hide body numbers</label>
 <button class="q" id="json">Export backup</button><small id="last" style="display:block"></small><button class="q" id="csv">Export CSV</button><label>Import backup<input id="imp" type="file" accept=".json"></label><button class="q" id="wipe">Delete all data</button><p id="sure" class="m"></p></section>
 </main>
 <div id="act"><button id="scan">Scan body</button><button class="q" id="logw">New weight</button></div>
@@ -46,7 +51,15 @@ const say=t=>{if($('msg').textContent===t)return;$('msg').textContent=t;speechSy
 const med=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return(b[(n-1)>>1]+b[n>>1])/2};
 const ok=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const day=t=>new Date(t).toDateString(),sorted=()=>S.log.sort((a,b)=>a.t-b.t);
-function show(t){if(!S.p)t='setup';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));$('act').style.display=t==='home'?'flex':'none';scrollTo(0,0);render()}
+const MODELS={lite:['Lite','Fastest, for older or low-memory phones'],full:['Full','Balanced speed and detail, for most phones'],heavy:['Heavy','Most detailed and slowest, for strong phones and computers']};
+function device(){const phone=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent),cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory;
+ const rec=(mem&&mem<4)||cores<6?'lite':!phone&&cores>=8?'heavy':'full';
+ return{rec,text:`This ${phone?'phone or tablet':'computer'}: ${cores} processor cores${mem?`, about ${mem}${mem>=8?'+':''} GB memory`:''}.`}}
+const chosen=()=>MODELS[S.model]?S.model:device().rec;
+function settings(){const d=device();$('device').textContent=d.text;
+ $('models').innerHTML=Object.entries(MODELS).map(([k,[n,t]])=>`<label class="opt"><input type="radio" name="model" value="${k}" ${k===chosen()?'checked':''}><span><b>${n}</b>${k===d.rec?'<span class="tag">Suggested</span>':''}<small>${t}</small></span></label>`).join('');
+ $('kstate').textContent=getKey()?'Key saved.':'No key saved.'}
+function show(t){if(!S.p)t='setup';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));$('act').style.display=t==='home'?'flex':'none';scrollTo(0,0);if(S.p)settings();render()}
 const weight=()=>[...sorted()].reverse().find(e=>e.w)?.w??S.p.w;
 
 function estimate(m,src){const{h,sex}=S.p,f=sex==='f',w=weight(),L=Math.log10;
@@ -58,7 +71,6 @@ function estimate(m,src){const{h,sex}=S.p,f=sex==='f',w=weight(),L=Math.log10;
  const r=(src==='camera'?(S.cal.waist?5.5:7):5)+Math.abs(navy-rfm)/2;
  S.log=S.log.filter(e=>!(e.bf&&day(e.t)===day(Date.now())));S.log.push({t:Date.now(),w,bf,r,waist:m.waist,neck:m.neck,hip:m.hip});save();show('home')}
 
-const UNIT={w:'kg',bf:'%',waist:'cm'};
 const daily=l=>[...new Map(l.map(e=>[day(e.t),e])).values()];
 function chart(){const k=$('metric').value,since=Date.now()-$('range').value*DAY,d=daily(sorted().filter(e=>e[k]&&e.t>=since));
  if(S.hide||d.length<2){$('chart').innerHTML=`<p class="m card">${S.hide?'Numbers are hidden.':'Add two entries to see your trend.'}</p>`;return}
@@ -83,6 +95,22 @@ function trends(){const now=Date.now(),ws=sorted().filter(e=>e.w&&e.t>now-28*DAY
   msg=wk<-.01?'Weight is falling over 1% a week. That raises the risk of muscle loss. Consider easing up and talking to a professional.':'Your 4-week weight change is within a steady range.'}
  $('insight').textContent=S.hide?'':msg}
 $('metric').onchange=$('range').onchange=chart;
+$('models').onchange=e=>{const to=e.target.value;S.cals??={};S.cals[chosen()]=S.cal;S.cal=S.cals[to]||{};S.raw=null;S.model=to;save()};
+const getKey=()=>{try{return localStorage.getItem('tapeline-key')}catch{return null}};
+$('ksave').onclick=()=>{const k=$('key').value.trim();if(!k)return alert('Paste your key first.');try{localStorage.setItem('tapeline-key',k)}catch{return alert('Could not save the key.')}$('key').value='';settings()};
+$('kdel').onclick=()=>{localStorage.removeItem('tapeline-key');settings()};
+async function gemini(key,text){let status;for(const m of['gemini-flash-latest','gemini-flash-lite-latest']){
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text}]}]}),signal:AbortSignal.timeout(45000)});
+  if(res.ok){const out=(await res.json()).candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');if(out)return out;status='empty reply';continue}
+  status=res.status;if(![404,429,500,503].includes(status))break}
+ throw new Error(status===429?'Free limit reached. Try again later.':status===400||status===401||status===403?'Google rejected the key. Check it in Settings.':'Gemini is unavailable ('+status+').')}
+$('ask').onclick=async()=>{const key=getKey(),tip=$('tip');if(S.hide)return tip.textContent='Turn off "Hide body numbers" to use the coach.';
+ if(!key)return tip.textContent='Add your free API key in Settings first.';
+ const rows=sorted().slice(-12).map(e=>[new Date(e.t).toISOString().slice(0,10),'weight '+e.w+' kg',e.bf?'body fat estimate '+e.bf.toFixed(1)+'% (+/-'+e.r.toFixed(0)+'), waist '+e.waist.toFixed(0)+' cm':''].join(' '));
+ $('ask').disabled=true;tip.textContent='Thinking…';
+ try{tip.textContent=(await gemini(key,`You are a careful fitness coach. Adult, sex ${S.p.sex}, age ${S.p.age}, height ${S.p.h} cm. Camera estimates are rough. In at most 3 short plain-text points under 90 words, say what the trend shows (or that there is too little data) and one safe next step. No diagnosis, no crash diets.\n${rows.join('\n')}`)).replace(/\*\*/g,'')}
+ catch(e){tip.textContent=e.name==='TimeoutError'||e.name==='TypeError'?'Could not reach Gemini. Check your internet.':e.message}
+ $('ask').disabled=false};
 $('gear').onclick=()=>show('settings');$('back').onclick=()=>show('home');
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $('logw').onclick=()=>{const w=weight();$('wd').value=$('wd').max=today();$('wr').min=Math.max(30,w-10);$('wr').max=Math.min(300,w+10);$('wr').value=$('wn').value=w.toFixed(1);$('sheet').showModal()};
@@ -107,14 +135,14 @@ $('csv').onclick=()=>dl('tapeline.csv','date,weight,bodyfat,waist,neck,hip\n'+S.
 $('imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()),num=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>Number.isFinite(v)));
  if(!d.p||!ok(d.p.age,18,100)||!ok(d.p.h,120,230)||!ok(d.p.w,30,300))throw 0;
  S={v:2,backupAt:Date.now(),p:{...num(d.p),sex:d.p.sex==='f'?'f':'m'},log:d.log.map(num).filter(e=>e.t),cal:d.v===2?num(d.cal):{},raw:null,hide:!!d.hide};save();show('home')}catch{alert('That file is not a Tapeline backup.')}};
-let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);location.reload()};
+let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);localStorage.removeItem('tapeline-key');location.reload()};
 
 /* camera scan */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-let session=0,smooth,model,stream,run=false,shots,buf,prev,since,bad,pause,started,timerAt,tilt=null,lock;
+let loaded,session=0,smooth,model,stream,run=false,shots,buf,prev,since,bad,pause,started,timerAt,tilt=null,lock;
 addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(g?.y!=null)tilt=Math.acos(Math.min(1,Math.abs(g.y)/Math.hypot(g.x,g.y,g.z)))*180/Math.PI});
-async function load(){if(model)return;const{FilesetResolver,PoseLandmarker}=await import(CDN+'/vision_bundle.mjs');
- model=await PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(CDN+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO',outputSegmentationMasks:true})}
+async function load(){const want=chosen();if(model&&loaded===want)return;model?.close?.();model=null;const{FilesetResolver,PoseLandmarker}=await import(CDN+'/vision_bundle.mjs');
+ model=await PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(CDN+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+want+'/float16/1/pose_landmarker_'+want+'.task'},runningMode:'VIDEO',outputSegmentationMasks:true});loaded=want}
 $('scan').onclick=async()=>{const id=++session;
  let step='camera';
  try{window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});$('cam').style.display='block';say('Loading. Prop the phone upright at hip height.');
