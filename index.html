@@ -9,16 +9,20 @@ h1{font-size:1.6rem}h2{font-size:1.25rem;color:var(--mute);margin:28px 0 10px}p.
 label{display:block;margin:10px 0}input,select{display:block;width:100%;padding:10px;font:inherit;background:var(--card);color:var(--ink);border:1px solid #44446a;border-radius:8px}
 .row select{width:auto;padding:8px 4px}#gear{padding:10px 14px}input[type=checkbox]{display:inline;width:auto;margin-right:8px}
 button{font:700 1rem Urbanist,system-ui;padding:13px 22px;border:0;border-radius:40px;background:var(--teal);color:var(--bg);margin:4px 4px 4px 0}
-button.q{background:var(--card);color:var(--ink)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.q{background:var(--card);color:var(--ink)}.card button.q{background:#35355a}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 #act{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%)}
 #chart svg{width:100%;display:block;margin:12px 0}.bmi{display:flex;gap:3px;height:22px;margin:10px 0 4px}.bmi i{flex:1;border-radius:2px}.bmi i.at{background:#fff!important;transform:scaleY(1.45)}
 .opt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:12px;padding:14px;margin:8px 0;cursor:pointer}
 .opt:has(:checked){border-color:var(--teal)}.opt input{width:auto;margin:4px 0;accent-color:var(--teal)}.opt small{display:block}
-.tag{font-size:.75rem;background:var(--teal);color:var(--bg);border-radius:20px;padding:2px 8px;margin-left:6px;font-weight:700}a{color:var(--teal)}#tip{white-space:pre-wrap;margin:12px 0}
+.tag{font-size:.75rem;background:var(--teal);color:var(--bg);border-radius:20px;padding:2px 8px;margin-left:6px;font-weight:700}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:10px 0;border-bottom:1px solid #35355a;text-align:left;font-weight:500}td{text-align:right;font-weight:700;white-space:nowrap}
 thead th{color:var(--teal);font-weight:700;padding-top:18px}tbody:last-child tr:last-child>*{border-bottom:0}
+.bar{height:8px;background:#35355a;border-radius:8px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--teal)}.warn{color:var(--red)}.ok{color:var(--teal)}
+#goal summary{padding:10px 0 0;cursor:pointer;color:var(--teal);font-weight:700}
 dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px solid #44446a;border-radius:20px;padding:20px}dialog::backdrop{background:#000a}
 #wn{font-size:3.4rem;font-weight:800;text-align:center;border:0;background:none}input[type=range]{padding:0;border:0;accent-color:var(--teal);background:repeating-linear-gradient(90deg,#66668a 0 2px,transparent 2px 14px)}
+#mbtn{background:none;color:var(--ink);text-align:center;padding:4px 8px;margin:0}#mbtn small{display:block;color:var(--teal)}
+#msheet{max-height:90vh}#msheet td small{display:block}#msheet summary{cursor:pointer;color:var(--teal);font-weight:700;padding:12px 0}
 #cam{position:fixed;inset:0;background:#000;z-index:9;display:none}
 #mir{position:absolute;inset:0;transform:scaleX(-1)}#mir video,#mir svg,#mir canvas{position:absolute;width:100%;height:100%;object-fit:contain}#mir video{opacity:0}
 #msg{position:absolute;top:env(safe-area-inset-top);left:0;right:0;padding:16px;text-align:center;font:700 1.7rem system-ui;color:#fff;background:#000a}
@@ -30,17 +34,19 @@ dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px so
 <label>Weight (kg)<input id="w" type="number" min="30" max="300" step="0.1"></label>
 <label><input id="adult" type="checkbox">I am 18 or older</label><button id="save">Save profile</button></section>
 <section id="home"><div class="row"><button class="q" id="gear">Settings</button><div class="row"><select id="metric" aria-label="Chart shows"><option value="w">Weight</option><option value="bf">Body fat</option><option value="waist">Waist</option></select><select id="range" aria-label="Period"><option value="30">1 month</option><option value="91">3 months</option><option value="182" selected>6 months</option></select></div></div>
-<div class="card" id="remind" role="status" hidden><b style="font-size:1.05rem">Time for your weekly backup</b><br><small>Your data lives only in this browser.</small><br><button id="bk">Save backup</button><button class="q" id="later">Tomorrow</button></div><div id="chart"></div><div id="now"></div><p class="m" id="insight"></p>
+<div class="card" id="remind" role="status" hidden><b style="font-size:1.05rem">Time for your weekly backup</b><br><small>Your data lives only in this browser.</small><br><button id="bk">Save backup</button><button class="q" id="later">Tomorrow</button></div><div id="chart"></div><div id="now"></div><div class="card" id="goal"></div><p class="m" id="insight"></p>
 <h2>Body composition</h2><div class="card" id="res"></div><div class="card" id="bmi"></div>
 <details class="card"><summary>Enter tape measurements</summary><label>Neck (cm)<input id="neck" type="number"></label><label>Waist (cm)<input id="waist" type="number"></label><label>Hip (cm)<input id="hip" type="number"></label><button id="manual">Calculate</button><button class="q" id="calib">Calibrate camera to these</button></details>
-<h2>Coach</h2><div class="card"><div id="tip" role="status" aria-live="polite"></div><input id="q" aria-label="Question for the coach" placeholder="Ask about your results or the app" maxlength="300"><p><button id="ask">Ask coach</button></p></div><h2>History</h2><div id="hist"></div></section>
+<h2>History</h2><div id="hist"></div></section>
 <section id="settings"><div class="row"><h1>Settings</h1><button class="q" id="back">Done</button></div><button id="edit">Edit profile</button><h2>Camera model</h2><p class="m" id="device"></p><div id="models" role="radiogroup" aria-label="Camera model"></div><p class="m">Each model keeps its own calibration.</p>
-<h2>Coach model</h2><label>Coach runs on<select id="engine"><option value="small">This device, small model</option><option value="better">This device, better model</option><option value="gemini">Google Gemini (online)</option></select></label><small id="einfo"></small><h2>Gemini key (optional)</h2><label>Your free API key<input id="key" type="password" autocomplete="off" placeholder="Paste key"></label><button id="ksave">Save key</button><button class="q" id="kdel">Remove</button><p class="m" id="kstate"></p>
-<p class="m"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a>. It stays in this browser and is left out of backups. On the free tier, Google may use what is sent to improve its products, and people may review it.</p><h2>Data</h2><label><input id="hide" type="checkbox">Hide body numbers</label>
+<h2>Healthy range</h2><label>BMI ranges<select id="std"><option value="asia">Asian (18.5 to 22.9)</option><option value="general">General (18.5 to 24.9)</option></select></label><h2>Data</h2><label><input id="hide" type="checkbox">Hide body numbers</label>
 <button class="q" id="json">Export backup</button><small id="last" style="display:block"></small><button class="q" id="csv">Export CSV</button><label>Import backup<input id="imp" type="file" accept=".json"></label><button class="q" id="wipe">Delete all data</button><p id="sure" class="m"></p></section>
 </main>
 <div id="act"><button id="scan">Scan body</button><button class="q" id="logw">New weight</button></div>
+<dialog id="gsheet"><div class="row"><h1>Goal weight</h1><button class="q" id="gx">Close</button></div><label>Goal (kg)<input id="gw" type="number" step="0.1" inputmode="decimal"></label><div id="advice" role="status"></div><p><button id="gsave">Save goal</button><button class="q" id="gdel">Remove goal</button></p></dialog>
 <dialog id="sheet"><div class="row"><h1>New weight</h1><button class="q" id="x">Close</button></div><label>Date<input id="wd" type="date"></label><input id="wn" type="number" step="0.1" aria-label="Weight in kg"><input id="wr" type="range" step="0.1" aria-label="Adjust weight"><p style="text-align:center"><button id="wsave">Save weight</button></p></dialog>
+<dialog id="msheet" aria-labelledby="mt"><div class="row"><h1 id="mt">Body metrics</h1><button class="q" id="mx">Close</button></div><div id="mbody"></div>
+<details id="medit"><summary>Optional: add a smart scale reading</summary><label>Date<input id="md" type="date"></label><div id="mfields"></div><p id="merr" class="warn" role="alert"></p><button id="msave">Save reading</button></details></dialog>
 <div id="cam"><div id="mir"><video id="v" playsinline muted></video><canvas id="frame"></canvas><svg id="ov" fill="none" stroke-width="6"></svg></div><div id="msg"></div><div id="bar"><button id="stop">Stop</button><button id="timer" hidden>Stuck? Capture anyway (10 s)</button></div></div>
 <script>addEventListener('error',e=>{const p=document.createElement('p');p.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;margin:0;padding:8px;background:#b00;color:#fff';p.textContent='Error: '+e.message;document.body.append(p)})</script>
 <script type="module">
@@ -48,6 +54,9 @@ const $=i=>document.getElementById(i),DAY=864e5,KEY='tapeline';
 let S={p:null,log:[],cal:{},raw:null,hide:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
 if(S.v!==2){S.cal={};S.raw=null;S.v=2}
+// Remove the saved key and downloaded models left by the old coach.
+delete S.coach;try{localStorage.removeItem('tapeline-key')}catch{}
+window.caches?.keys().then(k=>k.filter(n=>n.startsWith('webllm')).forEach(n=>caches.delete(n))).catch(()=>{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alert('Could not save. Export a backup.')}};
 const say=t=>{if($('msg').textContent===t)return;$('msg').textContent=t;speechSynthesis?.cancel();speechSynthesis?.speak(new SpeechSynthesisUtterance(t))};
 const med=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return(b[(n-1)>>1]+b[n>>1])/2};
@@ -59,8 +68,7 @@ function device(){const phone=/Android|iPhone|iPad|Mobi/i.test(navigator.userAge
  return{rec,text:`This ${phone?'phone or tablet':'computer'}: ${cores} processor cores${mem?`, about ${mem}${mem>=8?'+':''} GB memory`:''}.`}}
 const chosen=()=>MODELS[S.model]?S.model:device().rec;
 function settings(){const d=device();$('device').textContent=d.text;
- $('models').innerHTML=Object.entries(MODELS).map(([k,[n,t]])=>`<label class="opt"><input type="radio" name="model" value="${k}" ${k===chosen()?'checked':''}><span><b>${n}</b>${k===d.rec?'<span class="tag">Suggested</span>':''}<small>${t}</small></span></label>`).join('');
- $('kstate').textContent=getKey()?'Key saved.':'No key saved.'}
+ $('models').innerHTML=Object.entries(MODELS).map(([k,[n,t]])=>`<label class="opt"><input type="radio" name="model" value="${k}" ${k===chosen()?'checked':''}><span><b>${n}</b>${k===d.rec?'<span class="tag">Suggested</span>':''}<small>${t}</small></span></label>`).join('');}
 function show(t){if(!S.p)t='setup';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));$('act').style.display=t==='home'?'flex':'none';scrollTo(0,0);if(S.p)settings();render()}
 const weight=()=>[...sorted()].reverse().find(e=>e.w)?.w??S.p.w;
 
@@ -71,7 +79,7 @@ function estimate(m,src){const{h,sex}=S.p,f=sex==='f',w=weight(),L=Math.log10;
  const rfm=64-20*h/m.waist+(f?12:0);
  const bf=Math.min(60,Math.max(3,(navy+rfm)/2));
  const r=(src==='camera'?(S.cal.waist?5.5:7):5)+Math.abs(navy-rfm)/2;
- S.log=S.log.filter(e=>!(e.bf&&day(e.t)===day(Date.now())));S.log.push({t:Date.now(),w,bf,r,waist:m.waist,neck:m.neck,hip:m.hip});save();show('home')}
+ S.log=S.log.filter(e=>!(e.bf&&day(e.t)===day(Date.now())));S.log.push({t:Date.now(),w,bf,r,waist:m.waist,neck:m.neck,hip:m.hip});save();show('home');openM()}
 
 const daily=l=>[...new Map(l.map(e=>[day(e.t),e])).values()];
 function chart(){const k=$('metric').value,since=Date.now()-$('range').value*DAY,d=daily(sorted().filter(e=>e[k]&&e.t>=since));
@@ -83,13 +91,35 @@ function chart(){const k=$('metric').value,since=Date.now()-$('range').value*DAY
 function remind(){const since=S.backupAt||Math.min(...S.log.map(e=>e.t)),now=Date.now();
  $('remind').hidden=!(S.log.length&&now-since>=7*DAY&&now>=(S.snooze||0));
  const n=S.backupAt?Math.floor((now-S.backupAt)/DAY):null;$('last').textContent=n===null?'No backup saved yet.':n<1?'Last backup: today.':`Last backup: ${n} day${n>1?'s':''} ago.`}
-function render(){if(!S.p)return;remind();$('hide').checked=S.hide;chart();trends();
+const top=()=>S.std==='general'?25:23;
+function judge(g){const hm2=(S.p.h/100)**2,w=weight(),lo=18.5*hm2,hi=(top()-.1)*hm2,obese=(top()===23?25:30)*hm2,bmi=g/hm2;
+ const range=`Healthy range for your height: ${Math.ceil(lo*10)/10} to ${hi.toFixed(1)} kg.`;
+ if(bmi<18.5)return{ok:false,title:'Not healthy: below the healthy range',text:`${range} A lower goal can cost muscle and harm your health, so it cannot be saved.`};
+ const diff=Math.abs(w-g),losing=g<w,fast=w*(losing?.0075:.005),slow=w*.0025;
+ let time=diff<.5?'You are at this weight. Aim to hold it.':`At ${slow.toFixed(1)} to ${fast.toFixed(1)} kg a week, about ${Math.ceil(diff/fast)} to ${Math.ceil(diff/slow)} weeks.`;
+ if(losing&&w>hi&&diff>w*.1)time+=` First milestone: ${(w*.95).toFixed(1)} kg (5% down).`;
+ if(!losing&&g>w&&g>hi)return{ok:true,warn:true,title:'Above the healthy range',text:`${range} Gaining to this is only sensible if it is mostly muscle from strength training. ${time}`};
+ if(bmi>=top())return{ok:true,warn:g>=obese,title:g>=obese?'Still well above the healthy range':losing?'A good step on the way':'Slightly above the healthy range',text:`${range} ${time}`};
+ return{ok:true,title:'Good goal to aim for',text:`${range} ${time}`}}
+const verdict=v=>`<b class="${!v.ok||v.warn?'warn':'ok'}" style="font-size:1.05rem">${v.title}</b><p>${v.text}</p>`;
+function goal(){const box=$('goal'),g=S.goal;
+ if(S.hide){box.innerHTML='Numbers are hidden.';return}
+ if(!g){box.innerHTML='<b style="font-size:1.05rem">Set a goal weight</b><p class="m">See your healthy range and a realistic pace.</p><button data-goal>Set goal</button>';return}
+ const w=weight(),from=S.goalFrom??w,pct=Math.abs(w-g)<.5?100:from===g?0:Math.min(100,Math.max(0,(from-w)/(from-g)*100));
+ box.innerHTML=`<div class="row"><span>Goal <b>${g.toFixed(1)}</b> kg</span><button class="q" data-goal>Edit</button></div><div class="bar" role="progressbar" aria-label="Goal progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${Math.abs(w-g)<.5?'Goal reached':Math.abs(w-g).toFixed(1)+' kg to go'}</small>${judge(g).ok?'':'<p class="warn">This goal is below the healthy range. Please change it.</p>'}<details><summary>Goal details</summary><p>${judge(g).text}</p><small>A guide only. BMI cannot tell muscle from fat.</small></details>`}
+function preview(){const g=+$('gw').value,v=ok(g,30,300)?judge(g):null;$('advice').innerHTML=v?verdict(v):'<p class="m">Enter a goal in kg.</p>';$('gsave').disabled=!v?.ok}
+$('goal').onclick=e=>{if(!e.target.closest('[data-goal]'))return;$('gw').value=S.goal??((top()-1)*(S.p.h/100)**2).toFixed(1);$('gdel').hidden=!S.goal;preview();$('gsheet').showModal()};
+$('gw').oninput=preview;$('gx').onclick=()=>$('gsheet').close();
+$('gsave').onclick=()=>{const g=+$('gw').value;if(!ok(g,30,300)||!judge(g).ok)return;S.goal=g;S.goalFrom=weight();save();$('gsheet').close();render()};
+$('gdel').onclick=()=>{delete S.goal;delete S.goalFrom;save();$('gsheet').close();render()};
+$('std').onchange=()=>{S.std=$('std').value;save();render()};
+function render(){if(!S.p)return;remind();goal();$('std').value=S.std||'asia';$('hide').checked=S.hide;chart();trends();
  const all=sorted(),ws=daily(all.filter(e=>e.w)),w=weight(),first=ws[0]?.w??w,diff=w-first,e=[...all].reverse().find(e=>e.bf),hm=S.p.h/100,n=x=>S.hide?'••':x;
- $('now').innerHTML=`<div class="row"><div><b>${n(first.toFixed(1))}</b> kg<br><small>Start</small></div><div><span class="big">${n(w.toFixed(1))}</span> kg</div><div style="text-align:right"><b>${n((diff>0?'+':'')+diff.toFixed(1))}</b> kg<br><small>Change</small></div></div>`;
+ $('now').innerHTML=`<div class="row"><div><b>${n(first.toFixed(1))}</b> kg<br><small>Start</small></div><button id="mbtn"><span class="big">${n(w.toFixed(1))}</span> kg<small>View body metrics</small></button><div style="text-align:right"><b>${n((diff>0?'+':'')+diff.toFixed(1))}</b> kg<br><small>Change</small></div></div>`;
  if(!e)$('res').innerHTML='No scan yet. Tap Scan body to get your first estimate.';
  else{const recent=all.filter(o=>o.bf&&o.t>e.t-28*DAY).slice(-3),bf=med(recent.map(o=>o.bf)),fm=e.w*bf/100,lm=e.w-fm;$('res').innerHTML=S.hide?'Numbers are hidden.':`<b>${bf.toFixed(0)}%</b> body fat<br><small>Likely ${Math.max(3,bf-e.r).toFixed(0)}–${Math.min(60,bf+e.r).toFixed(0)}%. ${recent.length>1?'Middle value of your last '+recent.length+' scans.':'Scan weekly for a steadier number.'}${S.cal.waist?'':' Calibrate with a tape to improve camera results.'}</small>${[['Measurements',[['Waist',e.waist.toFixed(0)+' cm'],['Hip',e.hip.toFixed(0)+' cm'],['Neck',e.neck.toFixed(0)+' cm']]],['Composition',[['Fat mass',fm.toFixed(1)+' kg'],['Lean mass',lm.toFixed(1)+' kg'],['FFMI',(lm/hm**2).toFixed(1)],['Waist-to-height',(e.waist/S.p.h).toFixed(2)]]]].map(([g,rows])=>`<table><thead><tr><th colspan="2" scope="colgroup">${g}</th></tr></thead><tbody>${rows.map(([k,v])=>`<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>`).join('')}`}
- const bmi=w/hm**2,col=v=>v<18.5?'#5ab4ff':v<25?'#1bf9d2':v<30?'#ffd23f':'#ff5068',at=Math.round(Math.min(1,Math.max(0,(bmi-15)/25))*39);
- $('bmi').hidden=S.hide;$('bmi').innerHTML=`<b>${bmi.toFixed(1)}</b> BMI, ${bmi<18.5?'under':bmi<25?'within':'above'} the 18.5–25 range<div class="bmi">${Array.from({length:40},(_,i)=>`<i class="${i===at?'at':''}" style="background:${col(15+i*25/39)}"></i>`).join('')}</div><small class="row"><span>15</span><span>40</span></small>`;
+ const bmi=w/hm**2,col=v=>v<18.5?'#5ab4ff':v<top()?'#1bf9d2':v<(top()===23?25:30)?'#ffd23f':'#ff5068',at=Math.round(Math.min(1,Math.max(0,(bmi-15)/25))*39);
+ $('bmi').hidden=S.hide;$('bmi').innerHTML=`<b>${bmi.toFixed(1)}</b> BMI, ${bmi<18.5?'under':bmi<top()?'within':'above'} the 18.5–${top()} range<div class="bmi">${Array.from({length:40},(_,i)=>`<i class="${i===at?'at':''}" style="background:${col(15+i*25/39)}"></i>`).join('')}</div><small class="row"><span>15</span><span>40</span></small>`;
  $('hist').innerHTML=ws.map((e,i)=>{const d=i?e.w-ws[i-1].w:0;return`<div class="card row"><div><small>${new Date(e.t).toLocaleDateString()}</small><br><span style="color:${d>0?'var(--red)':'var(--teal)'}">${S.hide?'':d>0?'↑ '+d.toFixed(1)+' kg':d<0?'↓ '+(-d).toFixed(1)+' kg':'No change'}</span></div><div><b>${n(e.w.toFixed(1))}</b> kg</div></div>`}).reverse().slice(0,5).join('')}
 
 function trends(){const now=Date.now(),ws=sorted().filter(e=>e.w&&e.t>now-28*DAY);let msg='Log weight and scan weekly. Trends need a few weeks.';
@@ -98,51 +128,12 @@ function trends(){const now=Date.now(),ws=sorted().filter(e=>e.w&&e.t>now-28*DAY
  $('insight').textContent=S.hide?'':msg}
 $('metric').onchange=$('range').onchange=chart;
 $('models').onchange=e=>{const to=e.target.value;S.cals??={};S.cals[chosen()]=S.cal;S.cal=S.cals[to]||{};S.raw=null;S.model=to;save()};
-const getKey=()=>{try{return localStorage.getItem('tapeline-key')}catch{return null}};
-$('ksave').onclick=()=>{const k=$('key').value.trim();if(!k)return alert('Paste your key first.');try{localStorage.setItem('tapeline-key',k)}catch{return alert('Could not save the key.')}$('key').value='';settings()};
-$('kdel').onclick=()=>{localStorage.removeItem('tapeline-key');settings()};
-const ABOUT=`About Tapeline, the app you are part of: it runs in the browser and keeps data on this device. "Scan body" takes 3 front and 3 side shots with a MediaPipe pose model, turns the body outline into neck, waist and hip using the person's height, then body fat is the average of the US Navy and Relative Fat Mass formulas. The headline is the middle value of up to 3 recent scans. Camera results are rough, can be several points off, and loose clothing raises them. Scan weekly, fitted clothes, phone upright at hip height, good light. "Enter tape measurements" gives a result from a tape, and "Calibrate camera to these" (after a scan) corrects the camera. "New weight" logs weight by date. The chart shows a 7-day average of weight, body fat or waist. Settings has profile, hide numbers, camera model (Lite, Full, Heavy), Gemini key, backup export and import, CSV, delete all. A backup reminder appears weekly. For adults only, not medical advice, not for pregnancy.`;
-function context(){const all=sorted(),w=weight(),hm=S.p.h/100,d=t=>new Date(t).toISOString().slice(0,10);
- const rows=all.slice(-20).map(e=>`${d(e.t)}: weight ${e.w} kg`+(e.bf?`, body fat ${e.bf.toFixed(1)}% (+/-${e.r.toFixed(0)}), waist ${e.waist.toFixed(0)}, hip ${e.hip.toFixed(0)}, neck ${e.neck.toFixed(0)} cm`:''));
- const e=[...all].reverse().find(x=>x.bf);
- return`You are the Tapeline coach. Answer only from the facts below and general fitness knowledge. Never invent numbers. If something is missing, say so. Plain text, under 100 words. No diagnosis, no crash diets.
-${ABOUT}
-Today: ${d(Date.now())}. User: adult, sex ${S.p.sex}, age ${S.p.age}, height ${S.p.h} cm, weight ${w} kg, BMI ${(w/hm**2).toFixed(1)}.
-${e?`Latest scan: fat mass ${(w*e.bf/100).toFixed(1)} kg, lean mass ${(w*(1-e.bf/100)).toFixed(1)} kg, waist-to-height ${(e.waist/S.p.h).toFixed(2)}.`:'No body scan yet.'}
-Camera model: ${chosen()}. Calibrated: ${S.cal.waist?'yes':'no'}. Last backup: ${S.backupAt?d(S.backupAt):'never'}.
-Entries, oldest first:
-${rows.join('\n')}`}
-const LOCAL={small:['SmolLM2-360M-Instruct-q4','Downloads a few hundred MB once. Fast, but often makes mistakes.'],better:['Llama-3.2-1B-Instruct-q4','Downloads several hundred MB once. Needs a stronger device.']};
-let history=[],llm,llmId;
-async function local(kind,messages,tip){const gpu=await navigator.gpu?.requestAdapter();if(!gpu)throw new Error('This browser cannot run local models (no WebGPU). Try an updated Chrome, or choose Gemini in Settings.');
- const id=LOCAL[kind][0]+(gpu.features.has('shader-f16')?'f16_1':'f32_1')+'-MLC';
- if(llmId!==id){await llm?.unload();llm=llmId=null;const{CreateMLCEngine}=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm');
-  llm=await CreateMLCEngine(id,{initProgressCallback:p=>tip.textContent=p.text});llmId=id}
- tip.textContent='Thinking…';let out='';
- for await(const c of await llm.chat.completions.create({messages,stream:true,temperature:.3,max_tokens:250})){out+=c.choices[0]?.delta?.content||'';tip.textContent=out}
- return out}
-async function gemini(key,[sys,...chat]){let status;for(const m of['gemini-flash-latest','gemini-flash-lite-latest']){
-  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys.content}]},contents:chat.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]}))}),signal:AbortSignal.timeout(45000)});
-  if(res.ok){const out=(await res.json()).candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');if(out)return out;status='empty reply';continue}
-  status=res.status;if(![404,429,500,503].includes(status))break}
- throw new Error(status===429?'Free limit reached. Try again later.':[400,401,403].includes(status)?'Google rejected the key. Check it in Settings.':'Gemini is unavailable ('+status+').')}
-const engineInfo=()=>{const k=$('engine').value;$('einfo').textContent=k==='gemini'?'Sends your question and numbers to Google, never photos.':LOCAL[k][1]+' Your data stays on this device. Use Wi-Fi.'};
-$('engine').value=S.coach||'small';engineInfo();$('engine').onchange=()=>{S.coach=$('engine').value;save();engineInfo()};
-$('q').onkeydown=e=>{if(e.key==='Enter')$('ask').click()};
-$('ask').onclick=async()=>{const tip=$('tip'),kind=$('engine').value,key=getKey(),question=$('q').value.trim()||'What do my results show, and what should I do next?';
- if($('ask').disabled)return;if(S.hide)return tip.textContent='Turn off "Hide body numbers" to use the coach.';
- if(kind==='gemini'&&!key)return tip.textContent='Add your free API key in Settings first.';
- const messages=[{role:'system',content:context()},...history.slice(-4),{role:'user',content:question}];
- $('ask').disabled=true;tip.textContent=kind==='gemini'?'Thinking…':'Loading the model…';
- try{const out=(kind==='gemini'?await gemini(key,messages):await local(kind,messages,tip)).replace(/\*\*/g,'');tip.textContent=out;history.push(messages.at(-1),{role:'assistant',content:out});$('q').value=''}
- catch(e){tip.textContent=e.name==='TimeoutError'||e.name==='TypeError'?'Could not load or reach the model. Check your internet.':e.message||'The model stopped. Pick another coach model in Settings.'}
- $('ask').disabled=false};
 $('gear').onclick=()=>show('settings');$('back').onclick=()=>show('home');
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $('logw').onclick=()=>{const w=weight();$('wd').value=$('wd').max=today();$('wr').min=Math.max(30,w-10);$('wr').max=Math.min(300,w+10);$('wr').value=$('wn').value=w.toFixed(1);$('sheet').showModal()};
 $('wr').oninput=()=>$('wn').value=(+$('wr').value).toFixed(1);$('wn').oninput=()=>$('wr').value=$('wn').value;$('x').onclick=()=>$('sheet').close();
 $('wsave').onclick=()=>{const w=+$('wn').value,d=$('wd').value;if(!ok(w,30,300)||!d||d>today())return alert('Enter a weight in kg and a date up to today.');
- const t=d===today()?Date.now():new Date(d+'T12:00').getTime();S.log=S.log.filter(e=>e.bf||day(e.t)!==day(t));S.log.push({t,w});save();$('sheet').close();render()};
+ const t=d===today()?Date.now():new Date(d+'T12:00').getTime();S.log=S.log.filter(e=>e.bf||day(e.t)!==day(t));S.log.push({t,w});save();$('sheet').close();render();openM()};
 
 $('save').onclick=()=>{const p={h:+$('h').value,age:+$('age').value,sex:$('sex').value,w:+$('w').value};
  if(!$('adult').checked||!ok(p.age,18,100))return alert('Tapeline is for adults 18 and over.');
@@ -160,8 +151,59 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 $('csv').onclick=()=>dl('tapeline.csv','date,weight,bodyfat,waist,neck,hip\n'+S.log.map(e=>[new Date(e.t).toISOString(),e.w,e.bf,e.waist,e.neck,e.hip].join()).join('\n'));
 $('imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()),num=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>Number.isFinite(v)));
  if(!d.p||!ok(d.p.age,18,100)||!ok(d.p.h,120,230)||!ok(d.p.w,30,300))throw 0;
- S={v:2,backupAt:Date.now(),p:{...num(d.p),sex:d.p.sex==='f'?'f':'m'},log:d.log.map(num).filter(e=>e.t),cal:d.v===2?num(d.cal):{},raw:null,hide:!!d.hide};save();show('home')}catch{alert('That file is not a Tapeline backup.')}};
-let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);localStorage.removeItem('tapeline-key');Promise.resolve(window.caches?.keys()).then(k=>Promise.all((k||[]).filter(n=>n.startsWith('webllm')).map(n=>caches.delete(n)))).finally(()=>location.reload())};
+ S={v:2,backupAt:Date.now(),std:d.std==='general'?'general':'asia',...(ok(d.goal,30,300)&&ok(d.goalFrom,30,300)?{goal:d.goal,goalFrom:d.goalFrom}:{}),scan:(Array.isArray(d.scan)?d.scan:[]).map(num).filter(e=>e.t&&e.w&&Number.isFinite(e.fat)),p:{...num(d.p),sex:d.p.sex==='f'?'f':'m'},log:d.log.map(num).filter(e=>e.t),cal:d.v===2?num(d.cal):{},raw:null,hide:!!d.hide};save();show('home')}catch{alert('That file is not a Tapeline backup.')}};
+let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);location.reload()};
+
+/* body metrics from a smart scale */
+const F=[['w','Weight (kg)',30,300],['fat','Body fat (%)',3,70],['mus','Muscle weight (kg)',10,150],['skm','Skeletal muscle weight (kg)',5,100],['water','Body water (%)',20,80],['pro','Protein (%)',5,35],['vis','Visceral fat rating',1,59],['bone','Bone mass (kg)',.5,8],['bmr','Metabolism, BMR (kcal)',600,4000],['bage','Body age',10,100]];
+const scans=()=>(S.scan||[]).sort((a,b)=>a.t-b.t);
+$('mfields').innerHTML=F.map(([k,n])=>`<label>${n}<input id="m_${k}" type="number" step="any" inputmode="decimal"></label>`).join('');
+const std=()=>(S.p.sex==='f'?(S.p.h-70)*.6:(S.p.h-80)*.7);
+// Ratings only where there is a published reference; everything else is shown unrated.
+function rate(k,v){if(k==='bmi')return v<18.5?'Low':v<top()?'Healthy':v<(top()===23?25:30)?'Overweight':'Obese';
+ if(k==='fat'&&S.p.sex==='m'){const[a,b]=S.p.age<40?[8,20]:S.p.age<60?[11,22]:[13,25];return v<a?'Low':v<b?'Healthy':'High'}
+ if(k==='vis')return v<13?'Healthy':'High';
+ if(k==='ob')return v<-10?'Low':v<=10?'Healthy':v<=20?'Overweight':'High';return''}
+function derive(e){const has=Number.isFinite,d={...e,bmi:e.w/(S.p.h/100)**2,fm:e.w*e.fat/100,ob:(e.w/std()-1)*100};d.ffm=e.w-d.fm;
+ if(has(e.mus))d.musp=e.mus/e.w*100;if(has(e.skm))d.skmp=e.skm/e.w*100;if(has(e.water))d.wkg=e.w*e.water/100;return d}
+const G=[['Overview',[['w','Weight','kg',2],['bmi','BMI','',1],['ob','Above standard weight','%',1],['bage','Body age','years',0]]],
+['Fat',[['fat','Body fat','%',1],['fm','Fat mass','kg',1],['vis','Visceral fat rating','',1],['ffm','Weight without fat','kg',1]]],
+['Muscle and bone',[['mus','Muscle weight','kg',1],['musp','Muscle','%',1],['skm','Skeletal muscle','kg',1],['skmp','Skeletal muscle share','%',1],['bone','Bone mass','kg',2]]],
+['Water, protein and energy',[['water','Body water','%',1],['wkg','Water weight','kg',1],['pro','Protein','%',1],['bmr','Metabolism (BMR)','kcal',0]]]];
+function interpret(d,p){const out=[],bmi=rate('bmi',d.bmi);
+ out.push(`Your BMI of ${d.bmi.toFixed(1)} is in the ${bmi.toLowerCase()} band of the ${top()===23?'Asian':'general'} standard you chose. BMI cannot tell muscle from fat.`);
+ const f=rate('fat',d.fat);if(f)out.push(`Body fat of ${d.fat.toFixed(1)}% is ${f==='Healthy'?'within':f==='High'?'above':'below'} the reference range for men your age.`);
+ if(Number.isFinite(d.vis))out.push(d.vis<13?`Visceral fat rating ${d.vis} is within Tanita's 1 to 12 healthy band. Other scales use stricter limits, so watch the trend.`:`Visceral fat rating ${d.vis} is above the 1 to 12 band. It is worth discussing with a doctor.`);
+ if(p){const df=d.fm-p.w*p.fat/100,dl=d.ffm-p.w*(1-p.fat/100),sg=x=>(x>0?'+':'')+x.toFixed(1);out.push(`Since your last reading: fat mass ${sg(df)} kg, weight without fat ${sg(dl)} kg. Small changes can be water or measurement noise.`)}
+ if(bmi!=='Healthy'||f==='High')out.push('Sensible next step: regular strength training and activity, balanced meals and enough sleep. A doctor or dietitian can check waist, blood pressure and blood sugar.');
+ return out}
+let interp=false;
+// Calculated from the profile, a weigh-in and the latest scan (28 days at most).
+function auto(x){const{h,age,sex}=S.p,m=sex==='m',w=x.w,bmi=w/(h/100)**2,sc=sorted().filter(o=>o.bf&&o.t<=x.t+DAY&&o.t>x.t-28*DAY).slice(-3);
+ const fat=sc.length?med(sc.map(o=>o.bf)):Math.min(60,Math.max(3,1.2*bmi+.23*age-(m?10.8:0)-5.4));
+ const water=(m?2.447-.09156*age+.1074*h+.3362*w:-2.097+.1069*h+.2466*w)/w*100;
+ const skm=.244*w+7.8*h/100+(m?6.6:0)-.098*age-(top()===23?1.2:0)-3.3;
+ return{t:x.t,w,fat,water,skm,bmr:10*w+6.25*h-5*age+(m?5:-161),scanned:sc.length>0}}
+const readings=()=>{const ws=daily(sorted().filter(e=>e.w));return ws.map(x=>scans().find(o=>day(o.t)===day(x.t))||auto(x))};
+function metrics(){const all=readings(),e=all.at(-1),box=$('mbody');$('medit').hidden=S.hide;
+ if(S.hide){box.innerHTML='<p class="m">Numbers are hidden.</p>';return}
+ if(!e)return;const est='scanned' in e;
+ const d=derive(e);
+ box.innerHTML=`<p class="m">${est?`Calculated from your weigh-in on ${new Date(e.t).toLocaleDateString()}. Body fat is from ${e.scanned?'your recent scans':'BMI, age and sex only. Scan your body for a better figure'}.`:`Smart scale reading from ${new Date(e.t).toLocaleDateString()}`}</p>${G.map(([g,rows])=>`<table><thead><tr><th colspan="2">${g}</th></tr></thead><tbody>${rows.filter(([k])=>Number.isFinite(d[k])).map(([k,n,u,x])=>{const r=rate(k,d[k]);return`<tr><th scope="row">${n}</th><td>${d[k].toFixed(x)} ${u}${r?`<small class="${r==='Healthy'?'ok':'warn'}">${r}</small>`:''}</td></tr>`}).join('')}</tbody></table>`).join('')}
+ <p><small>${est?'These are formula estimates, not measurements. Water and muscle come from height, weight, age and sex, so they cannot show real changes in your tissue. Visceral fat, bone mass, protein and body age are left out because a camera and weight cannot measure them.':'Home scales estimate these by passing a weak current through the body. Water, food and time of day change the result.'} Items without a rating have no reference used here.</small></p>
+ <h2>AI interpretation</h2>${interp?`${interpret(d,all.at(-2)).map(t=>`<p>${t}</p>`).join('')}<small>The summary above is made on this device from fixed rules, not by AI. For an AI answer, copy your numbers and paste them into an AI assistant. They leave this device only if you do.</small><p><button id="mcopy">Copy for AI</button>${est?'':'<button class="q" id="mdel">Delete this reading</button>'}</p>`:'<button id="mgo">Interpret my reading</button>'}`}
+function openM(){if(S.hide)return;interp=false;$('merr').textContent='';$('medit').open=false;$('md').value=$('md').max=today();const e=scans().at(-1);for(const[k]of F)$('m_'+k).value=k==='w'?weight():e?.[k]??'';metrics();$('msheet').showModal()}
+$('now').onclick=ev=>{if(ev.target.closest('#mbtn'))openM()};
+$('mx').onclick=()=>$('msheet').close();
+$('msave').onclick=()=>{const e={},d=$('md').value,fail=t=>$('merr').textContent=t;
+ for(const[k,n,a,b]of F){const raw=$('m_'+k).value;if(raw===''){if(k==='w'||k==='fat')return fail(`Enter ${n}.`);continue}if(!ok(+raw,a,b))return fail(`${n} should be from ${a} to ${b}.`);e[k]=+raw}
+ if(!d||d>today())return fail('Choose a date up to today.');if(e.mus>e.w||e.skm>(e.mus??e.w))return fail('Check the muscle weights against your weight.');
+ e.t=d===today()?Date.now():new Date(d+'T12:00').getTime();S.scan=scans().filter(o=>day(o.t)!==day(e.t));S.scan.push(e);
+ S.log=S.log.filter(o=>o.bf||day(o.t)!==day(e.t));S.log.push({t:e.t,w:e.w});save();fail('');$('medit').open=false;interp=false;render();metrics()};
+$('mbody').onclick=async ev=>{const id=ev.target.id;if(id==='mgo'){interp=true;metrics()}
+ if(id==='mdel'){if(ev.target.textContent!=='Tap again to delete'){ev.target.textContent='Tap again to delete';return}const t=readings().at(-1).t;S.scan=scans().filter(o=>day(o.t)!==day(t));save();interp=false;metrics()}
+ if(id==='mcopy'){const d=derive(readings().at(-1)),text=`Explain these home body composition estimates in plain language, with their limits. Do not diagnose. Age ${S.p.age}, sex ${S.p.sex==='f'?'female':'male'}, height ${S.p.h} cm.\n`+G.flatMap(g=>g[1]).filter(([k])=>Number.isFinite(d[k])).map(([k,n,u,x])=>`${n}: ${d[k].toFixed(x)} ${u}`).join('\n');
+  try{await navigator.clipboard.writeText(text);ev.target.textContent='Copied'}catch{prompt('Copy this text',text)}}};
 
 /* camera scan */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
