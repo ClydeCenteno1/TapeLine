@@ -41,7 +41,7 @@ dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px so
 </main>
 <div id="act"><button id="scan">Scan body</button><button class="q" id="logw">New weight</button></div>
 <dialog id="sheet"><div class="row"><h1>New weight</h1><button class="q" id="x">Close</button></div><label>Date<input id="wd" type="date"></label><input id="wn" type="number" step="0.1" aria-label="Weight in kg"><input id="wr" type="range" step="0.1" aria-label="Adjust weight"><p style="text-align:center"><button id="wsave">Save weight</button></p></dialog>
-<div id="cam"><div id="mir"><video id="v" playsinline muted></video><canvas id="frame"></canvas><svg id="ov" fill="none" stroke-width="6"></svg></div><div id="msg"></div><div id="bar"><button id="stop">Stop</button><button id="timer" hidden>Use 10 s timer</button></div></div>
+<div id="cam"><div id="mir"><video id="v" playsinline muted></video><canvas id="frame"></canvas><svg id="ov" fill="none" stroke-width="6"></svg></div><div id="msg"></div><div id="bar"><button id="stop">Stop</button><button id="timer" hidden>Stuck? Capture anyway (10 s)</button></div></div>
 <script>addEventListener('error',e=>{const p=document.createElement('p');p.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;margin:0;padding:8px;background:#b00;color:#fff';p.textContent='Error: '+e.message;document.body.append(p)})</script>
 <script type="module">
 const $=i=>document.getElementById(i),DAY=864e5,KEY='tapeline';
@@ -165,7 +165,7 @@ let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap D
 
 /* camera scan */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-let loaded,session=0,smooth,model,stream,run=false,shots,buf,prev,since,bad,pause,started,timerAt,tilt=null,lock;
+let easy=false,prevT=0,loaded,session=0,smooth,model,stream,run=false,shots,buf,prev,since,bad,pause,started,timerAt,tilt=null,lock;
 addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(g?.y!=null)tilt=Math.acos(Math.min(1,Math.abs(g.y)/Math.hypot(g.x,g.y,g.z)))*180/Math.PI});
 async function load(){const want=chosen();if(model&&loaded===want)return;model?.close?.();model=null;const{FilesetResolver,PoseLandmarker}=await import(CDN+'/vision_bundle.mjs');
  model=await PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(CDN+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+want+'/float16/1/pose_landmarker_'+want+'.task'},runningMode:'VIDEO',outputSegmentationMasks:true});loaded=want}
@@ -174,12 +174,12 @@ $('scan').onclick=async()=>{const id=++session;
  try{window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});$('cam').style.display='block';say('Loading. Prop the phone upright at hip height.');
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
   $('v').srcObject=stream;await $('v').play();if(id!==session)return stop();step='model';say('Downloading the AI model. Please wait.');await load();if(id!==session)return;step='screen';lock=await navigator.wakeLock?.request('screen').catch(()=>null);
-  shots={front:[],side:[]};buf=[];smooth=null;prev=since=bad=timerAt=null;pause=0;started=performance.now();run=true;$('timer').hidden=true;requestAnimationFrame(loop)
+  shots={front:[],side:[]};buf=[];smooth=null;easy=false;prev=since=bad=timerAt=null;pause=0;started=performance.now();run=true;$('timer').hidden=true;requestAnimationFrame(loop)
  }catch(e){if(id!==session)return;stop();const why={NotAllowedError:'Camera permission is blocked. Allow it in your browser site settings.',NotFoundError:'No camera was found on this device.',NotReadableError:'Another app is using the camera. Close it and try again.'}[e.name]
   ||(!navigator.mediaDevices?'This browser blocks the camera here. Open the https link in Chrome or Safari.':step==='model'?'The AI model did not download or start. Check your internet and any ad blocker.':'Could not start.');
   alert(why+'\n\nStep: '+step+'\nDetail: '+e.name+': '+e.message)}};
 function stop(){session++;run=false;stream?.getTracks().forEach(t=>t.stop());lock?.release();$('cam').style.display='none';speechSynthesis?.cancel()}
-$('stop').onclick=stop;document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('cam').style.display==='block')stop()});$('timer').onclick=()=>{timerAt=performance.now()+1e4;say('Get in position. Photo in 10 seconds.')};
+$('stop').onclick=stop;document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('cam').style.display==='block')stop()});$('timer').onclick=()=>{easy=true;$('timer').hidden=true;timerAt=performance.now()+1e4;say('Get in position. Photo in 10 seconds.')};
 
 function outline(W,H,side,color){const s=H*.8/100,X=x=>W/2+x*s,Y=y=>H*.1+y*s;
  const P=side?[[-4,15],[-7,30],[-5,45],[-8,55],[-4,75],[-4,98],[7,98],[4,75],[6,55],[5,43],[7,28],[4,15]]
@@ -193,29 +193,29 @@ function analyse(res,W,H){const lm=res.landmarks[0],mask=res.segmentationMasks?.
  const row=y=>{let n=0;for(let x=0;x<mw;x++)if(a[y*mw+x]>.5&&++n>2)return true;return false};
  let top=0,bot=mh-1;while(top<bot&&!row(top))top++;while(bot>top&&!row(bot))bot--;
  const tall=(bot-top)/mh,sx=(P[11].x+P[12].x)/2,sy=(P[11].y+P[12].y)/2,hx=(P[23].x+P[24].x)/2,hy=(P[23].y+P[24].y)/2,torso=hy-sy,mouth=(P[9].y+P[10].y)/2;
- const d=(i,j)=>Math.abs(P[i].x-P[j].x),side=shots.front.length>=3,feet=side?P[27].v>.5||P[28].v>.5:P[27].v>.5&&P[28].v>.5;
+ const d=(i,j)=>Math.abs(P[i].x-P[j].x),side=shots.front.length>=3,feet=side?P[27].v>.3||P[28].v>.3:P[27].v>.3&&P[28].v>.3;
  let err=null;
- if(tilt!==null&&tilt>7)err='Stand the phone straight';
+ if(tilt!==null&&tilt>12)err='Stand the phone straight';
  else if(top<mh*.02||bot>mh*.98||!feet)err='Step back. Show head and feet';
  else if([11,12,23,24].every(i=>P[i].v<.5))err='Show your whole body';
- else if(tall<.6)err='Come a little closer';else if(tall>.92)err='Step back a little';
- else if(Math.abs(hx-W/2)>W*.14)err='Move to the middle';
- else if(!side&&d(11,12)<torso*.5)err='Face the camera';
- else if(!side&&d(27,28)<H*tall*.08)err='Move your feet apart';
- else if(side&&d(11,12)>torso*.3)err='Turn fully sideways';
+ else if(tall<.5)err='Come a little closer';else if(tall>.95)err='Step back a little';
+ else if(Math.abs(hx-W/2)>W*.22)err='Move to the middle';
+ else if(!side&&d(11,12)<torso*.4)err='Face the camera';
+ else if(!side&&d(27,28)<H*tall*.05)err='Move your feet apart';
+ else if(side&&d(11,12)>torso*.4)err='Turn fully sideways';
  const cm=S.p.h/(tall*H);
  // x position of an arm at height y, or null if the arm does not cross it.
  const arm=(ids,y)=>{for(let i=1;i<ids.length;i++){const p=P[ids[i-1]],q=P[ids[i]];if((y-p.y)*(y-q.y)<=0&&p.y!==q.y)return p.x+(q.x-p.x)*(y-p.y)/(q.y-p.y)}return null};
- const width=(y,x)=>{const r=Math.min(mh-1,Math.max(0,y/H*mh|0)),c=Math.min(mw-1,Math.max(0,x/W*mw|0)),on=i=>a[r*mw+i]>.5;if(!on(c))return NaN;let l=c,q=c;while(l>0&&on(l-1))l--;while(q<mw-1&&on(q+1))q++;
-  if(!side)for(const ids of[[11,13,15],[12,14,16]]){const ax=arm(ids,y);if(ax!==null&&ax>=l/mw*W&&ax<=(q+1)/mw*W)return NaN}
+ const width=(y,x)=>{const r=Math.min(mh-1,Math.max(0,y/H*mh|0)),c=Math.min(mw-1,Math.max(0,x/W*mw|0)),on=i=>a[r*mw+i]>.5;if(!on(c))return NaN;let l=c,q=c;while(l>0&&on(l-1))l--;while(q<mw-1&&on(q+1))q++;let lc=null,rc=null;
+  if(!side)for(const ids of[[11,13,15],[12,14,16]]){const ax=arm(ids,y);if(ax!==null){const col=ax/W*mw,half=torso*.09/W*mw;if(col>=l&&col<c)lc=Math.max(lc??l,col+half);if(col<=q&&col>c)rc=Math.min(rc??q,col-half)}}
   const edge=(i,j)=>j<0||j>=mw?0:(a[r*mw+i]-.5)/(a[r*mw+i]-a[r*mw+j]);
-  return(q-l+edge(l,l-1)+edge(q,q+1))/mw*W*cm};
+  return((rc??q+edge(q,q+1))-(lc??l-edge(l,l-1)))/mw*W*cm};
  // Search several rows around each site instead of trusting one row.
  const band=(y0,y1,x,pick)=>{const v=[];for(let i=0;i<9;i++){const w=width(y0+(y1-y0)*i/8,x);if(Number.isFinite(w))v.push(w)}
-  if(v.length<6)return NaN;v.sort((p,q)=>p-q);return pick==='min'?v[1]:pick==='max'?v[v.length-2]:med(v)};
+  if(v.length<3)return NaN;v.sort((p,q)=>p-q);return pick==='min'?v[1]:pick==='max'?v[v.length-2]:med(v)};
  const female=S.p.sex==='f',nk=sy-mouth,wx=(sx+hx)/2;
  const m={neck:band(mouth+nk*.35,mouth+nk*.75,sx,'min'),waist:female?band(sy+torso*.5,sy+torso*.8,wx,'min'):band(sy+torso*.75,sy+torso*.85,wx),hip:band(hy-torso*.05,hy+torso*.2,hx,'max')};
- if(!err&&!Object.values(m).every(Number.isFinite))err=side?'Hold your arms at your sides':'Move your arms away from your body';
+ if(!err&&!Object.values(m).every(Number.isFinite))err='Could not read your outline. Try a plain background';
  return{err,P,m}}
 
 // Always analyse and show a tall 9:16 picture, even if the camera sends a wide one.
@@ -230,20 +230,22 @@ function loop(now){if(!run)return;if(!$('v').videoWidth)return requestAnimationF
  if(now<pause){prev=null;return next('#fff')}
  if(timerAt&&now<timerAt){say('Photo in '+Math.ceil((timerAt-now)/1000));return next('#fff')}
  let err=r.err;
+ const force=easy&&r.m&&Object.values(r.m).every(Number.isFinite);
  if(!err){tiny.drawImage(v,0,0,16,16);const px=tiny.getImageData(0,0,16,16).data;let l=0;for(let i=0;i<px.length;i+=4)l+=(px[i]+px[i+1]+px[i+2])/3;l/=256;if(l<60)err='Add more light';else if(l>220)err='Too bright';
-  else if(!timerAt&&prev&&[11,12,23,24].reduce((s,i)=>s+Math.hypot(r.P[i].x-prev[i].x,r.P[i].y-prev[i].y),0)/4>H*.008)err='Hold still'}
+  else if(prev&&[11,12,23,24].reduce((s,i)=>s+Math.hypot(r.P[i].x-prev[i].x,r.P[i].y-prev[i].y),0)/4/Math.max(.03,(now-prevT)/1000)>H*.12)err='Hold still'}
+ prevT=now;if(force)err=null;
  prev=r.P;
- if(err){bad??=now;if(now-bad>400){since=null;buf=[];say(err)}}
- else{bad=null;since??=now;say('Hold still');
+ if(err){bad??=now;if(now-bad>1200){since=null;buf=[];say(err)}}
+ else{bad=null;since??=now;say(buf.length?`Capturing ${Math.min(buf.length,5)} of 5`:'Good. Hold still');
   if(now-since>800)buf.push(r.m);
-  if(now-since>2500&&buf.length>=8){const m={};let steady=true;
-   for(const k of['neck','waist','hip']){const a=buf.map(o=>o[k]).sort((x,y)=>x-y);m[k]=med(a);if(k!=='neck'&&(a[a.length*3>>2]-a[a.length>>2])/m[k]>.08)steady=false}
-   buf=[];since=null;pause=now+3000;started=pause;
-   if(!steady){say('That was unsteady. Try again.');return next('#f4c20d')}
+  if(now-since>2500&&buf.length>=5){const m={};let steady=true;
+   for(const k of['neck','waist','hip']){const a=buf.map(o=>o[k]).sort((x,y)=>x-y);m[k]=med(a);if(k!=='neck'&&(a[a.length*3>>2]-a[a.length>>2])/m[k]>.12)steady=false}
+   buf=[];since=null;pause=now+(shots.front.length===2&&!side?6000:3000);started=pause;
+   if(!steady&&!easy){say('That was unsteady. Try again.');return next('#f4c20d')}
    timerAt=null;shots[side?'side':'front'].push(m);$('timer').hidden=true;navigator.vibrate?.(200);
    if(shots.side.length>=3)return finish();
    say(shots.front.length===3&&!shots.side.length?'Front done. Now turn sideways.':`Got it. ${shots.front.length+shots.side.length} of 6.`)}}
- if(now-started>2e4)$('timer').hidden=false;next(err?(r.m?'#f4c20d':'#ff5068'):'#1bf9d2')
+ if(!easy&&now-started>8000)$('timer').hidden=false;next(err?(r.m?'#f4c20d':'#ff5068'):'#1bf9d2')
  }catch(e){stop();alert('The scan stopped: '+e.message)}}
 
 function finish(){stop();const raw={},m={};
