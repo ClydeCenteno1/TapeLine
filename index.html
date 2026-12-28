@@ -14,7 +14,7 @@ button.q{background:var(--card);color:var(--ink)}:focus-visible{outline:2px soli
 #chart svg{width:100%;display:block;margin:12px 0}.bmi{display:flex;gap:3px;height:22px;margin:10px 0 4px}.bmi i{flex:1;border-radius:2px}.bmi i.at{background:#fff!important;transform:scaleY(1.45)}
 .opt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:12px;padding:14px;margin:8px 0;cursor:pointer}
 .opt:has(:checked){border-color:var(--teal)}.opt input{width:auto;margin:4px 0;accent-color:var(--teal)}.opt small{display:block}
-.tag{font-size:.75rem;background:var(--teal);color:var(--bg);border-radius:20px;padding:2px 8px;margin-left:6px;font-weight:700}a{color:var(--teal)}#tip{white-space:pre-wrap}
+.tag{font-size:.75rem;background:var(--teal);color:var(--bg);border-radius:20px;padding:2px 8px;margin-left:6px;font-weight:700}a{color:var(--teal)}#tip{white-space:pre-wrap;margin:12px 0}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:10px 0;border-bottom:1px solid #35355a;text-align:left;font-weight:500}td{text-align:right;font-weight:700;white-space:nowrap}
 thead th{color:var(--teal);font-weight:700;padding-top:18px}tbody:last-child tr:last-child>*{border-bottom:0}
 dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px solid #44446a;border-radius:20px;padding:20px}dialog::backdrop{background:#000a}
@@ -33,9 +33,9 @@ dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px so
 <div class="card" id="remind" role="status" hidden><b style="font-size:1.05rem">Time for your weekly backup</b><br><small>Your data lives only in this browser.</small><br><button id="bk">Save backup</button><button class="q" id="later">Tomorrow</button></div><div id="chart"></div><div id="now"></div><p class="m" id="insight"></p>
 <h2>Body composition</h2><div class="card" id="res"></div><div class="card" id="bmi"></div>
 <details class="card"><summary>Enter tape measurements</summary><label>Neck (cm)<input id="neck" type="number"></label><label>Waist (cm)<input id="waist" type="number"></label><label>Hip (cm)<input id="hip" type="number"></label><button id="manual">Calculate</button><button class="q" id="calib">Calibrate camera to these</button></details>
-<h2>Coach</h2><div class="card"><p id="tip" role="status">Gemini can explain your trend. Only your numbers are sent, never photos.</p><button class="q" id="ask">Ask Gemini</button></div><h2>History</h2><div id="hist"></div></section>
+<h2>Coach</h2><div class="card"><div id="tip" role="status" aria-live="polite"></div><input id="q" aria-label="Question for the coach" placeholder="Ask about your results or the app" maxlength="300"><p><button id="ask">Ask coach</button></p></div><h2>History</h2><div id="hist"></div></section>
 <section id="settings"><div class="row"><h1>Settings</h1><button class="q" id="back">Done</button></div><button id="edit">Edit profile</button><h2>Camera model</h2><p class="m" id="device"></p><div id="models" role="radiogroup" aria-label="Camera model"></div><p class="m">Each model keeps its own calibration.</p>
-<h2>Gemini coach (optional)</h2><label>Your free API key<input id="key" type="password" autocomplete="off" placeholder="Paste key"></label><button id="ksave">Save key</button><button class="q" id="kdel">Remove</button><p class="m" id="kstate"></p>
+<h2>Coach model</h2><label>Coach runs on<select id="engine"><option value="small">This device, small model</option><option value="better">This device, better model</option><option value="gemini">Google Gemini (online)</option></select></label><small id="einfo"></small><h2>Gemini key (optional)</h2><label>Your free API key<input id="key" type="password" autocomplete="off" placeholder="Paste key"></label><button id="ksave">Save key</button><button class="q" id="kdel">Remove</button><p class="m" id="kstate"></p>
 <p class="m"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a>. It stays in this browser and is left out of backups. On the free tier, Google may use what is sent to improve its products, and people may review it.</p><h2>Data</h2><label><input id="hide" type="checkbox">Hide body numbers</label>
 <button class="q" id="json">Export backup</button><small id="last" style="display:block"></small><button class="q" id="csv">Export CSV</button><label>Import backup<input id="imp" type="file" accept=".json"></label><button class="q" id="wipe">Delete all data</button><p id="sure" class="m"></p></section>
 </main>
@@ -101,17 +101,41 @@ $('models').onchange=e=>{const to=e.target.value;S.cals??={};S.cals[chosen()]=S.
 const getKey=()=>{try{return localStorage.getItem('tapeline-key')}catch{return null}};
 $('ksave').onclick=()=>{const k=$('key').value.trim();if(!k)return alert('Paste your key first.');try{localStorage.setItem('tapeline-key',k)}catch{return alert('Could not save the key.')}$('key').value='';settings()};
 $('kdel').onclick=()=>{localStorage.removeItem('tapeline-key');settings()};
-async function gemini(key,text){let status;for(const m of['gemini-flash-latest','gemini-flash-lite-latest']){
-  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text}]}]}),signal:AbortSignal.timeout(45000)});
+const ABOUT=`About Tapeline, the app you are part of: it runs in the browser and keeps data on this device. "Scan body" takes 3 front and 3 side shots with a MediaPipe pose model, turns the body outline into neck, waist and hip using the person's height, then body fat is the average of the US Navy and Relative Fat Mass formulas. The headline is the middle value of up to 3 recent scans. Camera results are rough, can be several points off, and loose clothing raises them. Scan weekly, fitted clothes, phone upright at hip height, good light. "Enter tape measurements" gives a result from a tape, and "Calibrate camera to these" (after a scan) corrects the camera. "New weight" logs weight by date. The chart shows a 7-day average of weight, body fat or waist. Settings has profile, hide numbers, camera model (Lite, Full, Heavy), Gemini key, backup export and import, CSV, delete all. A backup reminder appears weekly. For adults only, not medical advice, not for pregnancy.`;
+function context(){const all=sorted(),w=weight(),hm=S.p.h/100,d=t=>new Date(t).toISOString().slice(0,10);
+ const rows=all.slice(-20).map(e=>`${d(e.t)}: weight ${e.w} kg`+(e.bf?`, body fat ${e.bf.toFixed(1)}% (+/-${e.r.toFixed(0)}), waist ${e.waist.toFixed(0)}, hip ${e.hip.toFixed(0)}, neck ${e.neck.toFixed(0)} cm`:''));
+ const e=[...all].reverse().find(x=>x.bf);
+ return`You are the Tapeline coach. Answer only from the facts below and general fitness knowledge. Never invent numbers. If something is missing, say so. Plain text, under 100 words. No diagnosis, no crash diets.
+${ABOUT}
+Today: ${d(Date.now())}. User: adult, sex ${S.p.sex}, age ${S.p.age}, height ${S.p.h} cm, weight ${w} kg, BMI ${(w/hm**2).toFixed(1)}.
+${e?`Latest scan: fat mass ${(w*e.bf/100).toFixed(1)} kg, lean mass ${(w*(1-e.bf/100)).toFixed(1)} kg, waist-to-height ${(e.waist/S.p.h).toFixed(2)}.`:'No body scan yet.'}
+Camera model: ${chosen()}. Calibrated: ${S.cal.waist?'yes':'no'}. Last backup: ${S.backupAt?d(S.backupAt):'never'}.
+Entries, oldest first:
+${rows.join('\n')}`}
+const LOCAL={small:['SmolLM2-360M-Instruct-q4','Downloads a few hundred MB once. Fast, but often makes mistakes.'],better:['Llama-3.2-1B-Instruct-q4','Downloads several hundred MB once. Needs a stronger device.']};
+let history=[],llm,llmId;
+async function local(kind,messages,tip){const gpu=await navigator.gpu?.requestAdapter();if(!gpu)throw new Error('This browser cannot run local models (no WebGPU). Try an updated Chrome, or choose Gemini in Settings.');
+ const id=LOCAL[kind][0]+(gpu.features.has('shader-f16')?'f16_1':'f32_1')+'-MLC';
+ if(llmId!==id){await llm?.unload();llm=llmId=null;const{CreateMLCEngine}=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm');
+  llm=await CreateMLCEngine(id,{initProgressCallback:p=>tip.textContent=p.text});llmId=id}
+ tip.textContent='Thinking…';let out='';
+ for await(const c of await llm.chat.completions.create({messages,stream:true,temperature:.3,max_tokens:250})){out+=c.choices[0]?.delta?.content||'';tip.textContent=out}
+ return out}
+async function gemini(key,[sys,...chat]){let status;for(const m of['gemini-flash-latest','gemini-flash-lite-latest']){
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys.content}]},contents:chat.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]}))}),signal:AbortSignal.timeout(45000)});
   if(res.ok){const out=(await res.json()).candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');if(out)return out;status='empty reply';continue}
   status=res.status;if(![404,429,500,503].includes(status))break}
- throw new Error(status===429?'Free limit reached. Try again later.':status===400||status===401||status===403?'Google rejected the key. Check it in Settings.':'Gemini is unavailable ('+status+').')}
-$('ask').onclick=async()=>{const key=getKey(),tip=$('tip');if(S.hide)return tip.textContent='Turn off "Hide body numbers" to use the coach.';
- if(!key)return tip.textContent='Add your free API key in Settings first.';
- const rows=sorted().slice(-12).map(e=>[new Date(e.t).toISOString().slice(0,10),'weight '+e.w+' kg',e.bf?'body fat estimate '+e.bf.toFixed(1)+'% (+/-'+e.r.toFixed(0)+'), waist '+e.waist.toFixed(0)+' cm':''].join(' '));
- $('ask').disabled=true;tip.textContent='Thinking…';
- try{tip.textContent=(await gemini(key,`You are a careful fitness coach. Adult, sex ${S.p.sex}, age ${S.p.age}, height ${S.p.h} cm. Camera estimates are rough. In at most 3 short plain-text points under 90 words, say what the trend shows (or that there is too little data) and one safe next step. No diagnosis, no crash diets.\n${rows.join('\n')}`)).replace(/\*\*/g,'')}
- catch(e){tip.textContent=e.name==='TimeoutError'||e.name==='TypeError'?'Could not reach Gemini. Check your internet.':e.message}
+ throw new Error(status===429?'Free limit reached. Try again later.':[400,401,403].includes(status)?'Google rejected the key. Check it in Settings.':'Gemini is unavailable ('+status+').')}
+const engineInfo=()=>{const k=$('engine').value;$('einfo').textContent=k==='gemini'?'Sends your question and numbers to Google, never photos.':LOCAL[k][1]+' Your data stays on this device. Use Wi-Fi.'};
+$('engine').value=S.coach||'small';engineInfo();$('engine').onchange=()=>{S.coach=$('engine').value;save();engineInfo()};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('ask').click()};
+$('ask').onclick=async()=>{const tip=$('tip'),kind=$('engine').value,key=getKey(),question=$('q').value.trim()||'What do my results show, and what should I do next?';
+ if($('ask').disabled)return;if(S.hide)return tip.textContent='Turn off "Hide body numbers" to use the coach.';
+ if(kind==='gemini'&&!key)return tip.textContent='Add your free API key in Settings first.';
+ const messages=[{role:'system',content:context()},...history.slice(-4),{role:'user',content:question}];
+ $('ask').disabled=true;tip.textContent=kind==='gemini'?'Thinking…':'Loading the model…';
+ try{const out=(kind==='gemini'?await gemini(key,messages):await local(kind,messages,tip)).replace(/\*\*/g,'');tip.textContent=out;history.push(messages.at(-1),{role:'assistant',content:out});$('q').value=''}
+ catch(e){tip.textContent=e.name==='TimeoutError'||e.name==='TypeError'?'Could not load or reach the model. Check your internet.':e.message||'The model stopped. Pick another coach model in Settings.'}
  $('ask').disabled=false};
 $('gear').onclick=()=>show('settings');$('back').onclick=()=>show('home');
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -137,7 +161,7 @@ $('csv').onclick=()=>dl('tapeline.csv','date,weight,bodyfat,waist,neck,hip\n'+S.
 $('imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()),num=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>Number.isFinite(v)));
  if(!d.p||!ok(d.p.age,18,100)||!ok(d.p.h,120,230)||!ok(d.p.w,30,300))throw 0;
  S={v:2,backupAt:Date.now(),p:{...num(d.p),sex:d.p.sex==='f'?'f':'m'},log:d.log.map(num).filter(e=>e.t),cal:d.v===2?num(d.cal):{},raw:null,hide:!!d.hide};save();show('home')}catch{alert('That file is not a Tapeline backup.')}};
-let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);localStorage.removeItem('tapeline-key');location.reload()};
+let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);localStorage.removeItem('tapeline-key');Promise.resolve(window.caches?.keys()).then(k=>Promise.all((k||[]).filter(n=>n.startsWith('webllm')).map(n=>caches.delete(n)))).finally(()=>location.reload())};
 
 /* camera scan */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
