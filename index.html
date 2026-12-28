@@ -1,162 +1,196 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tapeline</title><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAACFUlEQVR4nO3csQ3CMBBAUUBpmYEJ2IuRmCcrMEF2yABpqfMlLJL3OldnS18u77rO9wvsdRt9Af6bgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk0+9HPl7P7+Py/hxv4pChQ57pByIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiGT/fqCT7L85wzPLRD8QiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQbUVMeRz7VMZsAAAAASUVORK5CYII=">
-<style>
-:root{--bg:#f3f6f7;--card:#fff;--ink:#132a3a;--mute:#536875;--tape:#f4c20d;--line:#cdd8de;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1d27;--card:#172a37;--ink:#eaf1f4;--mute:#9db1bd;--line:#2d4555;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:80px}
-main{max-width:640px;margin:auto;padding:20px}section{display:none}section.on{display:block}
-h1{font-size:1.5rem}.big{font:700 3.6rem/1 "Arial Narrow",system-ui;margin:8px 0}
-.tape{height:22px;background:repeating-linear-gradient(90deg,#132a3a 0 2px,transparent 2px 10px) bottom/100% 10px no-repeat,var(--tape);position:relative;margin:12px 0}
-.tape i{position:absolute;top:-4px;bottom:-4px;background:#132a3a44;border:3px solid var(--ink)}
-label{display:block;margin:10px 0}input,select{display:block;width:100%;padding:10px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
-input[type=checkbox]{display:inline;width:auto;margin-right:8px}
-button{font:600 1rem system-ui;padding:12px 16px;border:0;border-radius:6px;background:var(--tape);color:#132a3a;margin:4px 4px 4px 0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mute);margin:0}nav button.on{color:var(--ink);box-shadow:inset 0 4px var(--tape)}
-p.m{color:var(--mute)}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;700;800&display=swap"><style>
+:root{--bg:#17172e;--card:#20203a;--ink:#fff;--mute:#9a9ab5;--teal:#1bf9d2;--red:#ff5068;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Urbanist,system-ui,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 24px 16px}section{display:none}section.on{display:block}
+h1{font-size:1.6rem}h2{font-size:1.25rem;color:var(--mute);margin:28px 0 10px}p.m,small{color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.big{font-size:3.6rem;font-weight:800;line-height:1}
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:8px}.card b{font-size:1.7rem}
+label{display:block;margin:10px 0}input,select{display:block;width:100%;padding:10px;font:inherit;background:var(--card);color:var(--ink);border:1px solid #44446a;border-radius:8px}
+.row select{width:auto;padding:8px 4px}#gear{padding:10px 14px}input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+button{font:700 1rem Urbanist,system-ui;padding:13px 22px;border:0;border-radius:40px;background:var(--teal);color:var(--bg);margin:4px 4px 4px 0}
+button.q{background:var(--card);color:var(--ink)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#act{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%)}
+#chart svg{width:100%;display:block;margin:12px 0}.bmi{display:flex;gap:3px;height:22px;margin:10px 0 4px}.bmi i{flex:1;border-radius:2px}.bmi i.at{background:#fff!important;transform:scaleY(1.45)}
+dialog{width:min(440px,94vw);background:var(--bg);color:var(--ink);border:1px solid #44446a;border-radius:20px;padding:20px}dialog::backdrop{background:#000a}
+#wn{font-size:3.4rem;font-weight:800;text-align:center;border:0;background:none}input[type=range]{padding:0;border:0;accent-color:var(--teal);background:repeating-linear-gradient(90deg,#66668a 0 2px,transparent 2px 14px)}
 #cam{position:fixed;inset:0;background:#000;z-index:9;display:none}
 #mir{position:absolute;inset:0;transform:scaleX(-1)}#mir video,#mir svg,#mir canvas{position:absolute;width:100%;height:100%;object-fit:contain}#mir video{opacity:0}
 #msg{position:absolute;top:env(safe-area-inset-top);left:0;right:0;padding:16px;text-align:center;font:700 1.7rem system-ui;color:#fff;background:#000a}
 #bar{position:absolute;bottom:12px;left:12px;right:12px}
-#chart svg{width:100%;background:var(--card);margin-bottom:8px}
 </style></head><body><main>
 <section id="setup"><h1>Set up Tapeline</h1><p class="m">Your data stays on this device. This is an estimate for tracking trends, not medical advice. Not for use during pregnancy.</p>
 <label>Height (cm)<input id="h" type="number" min="120" max="230"></label><label>Age<input id="age" type="number" min="18" max="100"></label>
 <label>Sex used by the formulas<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
 <label>Weight (kg)<input id="w" type="number" min="30" max="300" step="0.1"></label>
 <label><input id="adult" type="checkbox">I am 18 or older</label><button id="save">Save profile</button></section>
-<section id="home"><h1>Latest estimate</h1><div id="res"></div><button id="scan">Start camera scan</button>
-<label>Today's weight (kg)<input id="w2" type="number" step="0.1"></label><button id="logw">Save weight</button>
-<details><summary>Enter tape measurements instead</summary><label>Neck (cm)<input id="neck" type="number"></label><label>Waist (cm)<input id="waist" type="number"></label><label>Hip (cm)<input id="hip" type="number"></label><button id="manual">Calculate</button><button id="calib">Calibrate camera to these</button></details></section>
-<section id="trends"><h1>Trends</h1><p id="insight"></p><div id="chart"></div></section>
-<section id="settings"><h1>Settings</h1><button id="edit">Edit profile</button><label><input id="hide" type="checkbox">Hide body numbers</label>
-<button id="json">Export backup</button><button id="csv">Export CSV</button><label>Import backup<input id="imp" type="file" accept=".json"></label><button id="wipe">Delete all data</button><p id="sure" class="m"></p></section>
+<section id="home"><div class="row"><button class="q" id="gear">Settings</button><div class="row"><select id="metric" aria-label="Chart shows"><option value="w">Weight</option><option value="bf">Body fat</option><option value="waist">Waist</option></select><select id="range" aria-label="Period"><option value="30">1 month</option><option value="91">3 months</option><option value="182" selected>6 months</option></select></div></div>
+<div class="card" id="remind" role="status" hidden><b style="font-size:1.05rem">Time for your weekly backup</b><br><small>Your data lives only in this browser.</small><br><button id="bk">Save backup</button><button class="q" id="later">Tomorrow</button></div><div id="chart"></div><div id="now"></div><p class="m" id="insight"></p>
+<h2>Body composition</h2><div class="card" id="res"></div><div class="card" id="bmi"></div>
+<details class="card"><summary>Enter tape measurements</summary><label>Neck (cm)<input id="neck" type="number"></label><label>Waist (cm)<input id="waist" type="number"></label><label>Hip (cm)<input id="hip" type="number"></label><button id="manual">Calculate</button><button class="q" id="calib">Calibrate camera to these</button></details>
+<h2>History</h2><div id="hist"></div></section>
+<section id="settings"><div class="row"><h1>Settings</h1><button class="q" id="back">Done</button></div><button id="edit">Edit profile</button><label><input id="hide" type="checkbox">Hide body numbers</label>
+<button class="q" id="json">Export backup</button><small id="last" style="display:block"></small><button class="q" id="csv">Export CSV</button><label>Import backup<input id="imp" type="file" accept=".json"></label><button class="q" id="wipe">Delete all data</button><p id="sure" class="m"></p></section>
 </main>
-<nav><button data-t="home">Home</button><button data-t="trends">Trends</button><button data-t="settings">Settings</button></nav>
+<div id="act"><button id="scan">Scan body</button><button class="q" id="logw">New weight</button></div>
+<dialog id="sheet"><div class="row"><h1>New weight</h1><button class="q" id="x">Close</button></div><label>Date<input id="wd" type="date"></label><input id="wn" type="number" step="0.1" aria-label="Weight in kg"><input id="wr" type="range" step="0.1" aria-label="Adjust weight"><p style="text-align:center"><button id="wsave">Save weight</button></p></dialog>
 <div id="cam"><div id="mir"><video id="v" playsinline muted></video><canvas id="frame"></canvas><svg id="ov" fill="none" stroke-width="6"></svg></div><div id="msg"></div><div id="bar"><button id="stop">Stop</button><button id="timer" hidden>Use 10 s timer</button></div></div>
 <script>addEventListener('error',e=>{const p=document.createElement('p');p.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;margin:0;padding:8px;background:#b00;color:#fff';p.textContent='Error: '+e.message;document.body.append(p)})</script>
 <script type="module">
 const $=i=>document.getElementById(i),DAY=864e5,KEY='tapeline';
 let S={p:null,log:[],cal:{},raw:null,hide:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
+if(S.v!==2){S.cal={};S.raw=null;S.v=2}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alert('Could not save. Export a backup.')}};
 const say=t=>{if($('msg').textContent===t)return;$('msg').textContent=t;speechSynthesis?.cancel();speechSynthesis?.speak(new SpeechSynthesisUtterance(t))};
-const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+const med=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return(b[(n-1)>>1]+b[n>>1])/2};
 const ok=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
-function show(t){if(!S.p)t='setup';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
-const weight=()=>[...S.log].reverse().find(e=>e.w)?.w??S.p.w;
+const day=t=>new Date(t).toDateString(),sorted=()=>S.log.sort((a,b)=>a.t-b.t);
+function show(t){if(!S.p)t='setup';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));$('act').style.display=t==='home'?'flex':'none';scrollTo(0,0);render()}
+const weight=()=>[...sorted()].reverse().find(e=>e.w)?.w??S.p.w;
 
-function estimate(m,src){const{h,age,sex}=S.p,f=sex==='f',w=weight(),L=Math.log10;
+function estimate(m,src){const{h,sex}=S.p,f=sex==='f',w=weight(),L=Math.log10;
  if(!ok(m.waist,40,200)||!ok(m.neck,20,70)||!ok(m.hip,50,200))return alert('Those measurements look wrong. Please check or rescan.');
  const x=m.waist+(f?m.hip:0)-m.neck;
  const navy=f?495/(1.29579-.35004*L(x)+.221*L(h))-450:495/(1.0324-.19077*L(x)+.15456*L(h))-450;
- const rfm=64-20*h/m.waist+(f?12:0),bmi=1.2*w/(h/100)**2+.23*age-(f?0:10.8)-5.4;
- const v=[navy,rfm,bmi],bf=Math.min(60,Math.max(3,.5*navy+.35*rfm+.15*bmi));
- const r=4+(Math.max(...v)-Math.min(...v))/4+(src==='camera'&&!S.cal.waist?1:0);
- S.log.push({t:Date.now(),w,bf,r,waist:m.waist,neck:m.neck,hip:m.hip});save();show('home')}
+ const rfm=64-20*h/m.waist+(f?12:0);
+ const bf=Math.min(60,Math.max(3,(navy+rfm)/2));
+ const r=(src==='camera'?(S.cal.waist?5.5:7):5)+Math.abs(navy-rfm)/2;
+ S.log=S.log.filter(e=>!(e.bf&&day(e.t)===day(Date.now())));S.log.push({t:Date.now(),w,bf,r,waist:m.waist,neck:m.neck,hip:m.hip});save();show('home')}
 
-function render(){if(!S.p)return;$('hide').checked=S.hide;const e=[...S.log].reverse().find(e=>e.bf);
- if(!e){$('res').innerHTML='<p>No scan yet. Start one below.</p>';return trends()}
- const fm=e.w*e.bf/100,lm=e.w-fm,hm=S.p.h/100,lo=Math.max(3,e.bf-e.r),hi=Math.min(60,e.bf+e.r);
- $('res').innerHTML=S.hide?'<p>Saved. Numbers are hidden.</p>':`<div class="big">${e.bf.toFixed(0)}%</div><p>Body fat, likely ${lo.toFixed(0)}–${hi.toFixed(0)}%</p><div class="tape"><i style="left:${lo/60*100}%;width:${(hi-lo)/60*100}%"></i></div><p>Waist ${e.waist.toFixed(0)} cm, hip ${e.hip.toFixed(0)} cm, neck ${e.neck.toFixed(0)} cm<br>Fat mass ${fm.toFixed(1)} kg, lean mass ${lm.toFixed(1)} kg<br>FFMI ${(lm/hm**2).toFixed(1)}, waist-to-height ${(e.waist/S.p.h).toFixed(2)}</p>`;trends()}
+const UNIT={w:'kg',bf:'%',waist:'cm'};
+const daily=l=>[...new Map(l.map(e=>[day(e.t),e])).values()];
+function chart(){const k=$('metric').value,since=Date.now()-$('range').value*DAY,d=daily(sorted().filter(e=>e[k]&&e.t>=since));
+ if(S.hide||d.length<2){$('chart').innerHTML=`<p class="m card">${S.hide?'Numbers are hidden.':'Add two entries to see your trend.'}</p>`;return}
+ const v=d.map(e=>{const a=d.filter(o=>o.t<=e.t&&o.t>e.t-7*DAY);return a.reduce((s,o)=>s+o[k],0)/a.length}),lo=Math.min(...v)-1,hi=Math.max(...v)+1,span=d.at(-1).t-d[0].t||1;
+ const p=v.map((n,i)=>[48+(d[i].t-d[0].t)/span*264,110-(n-lo)/(hi-lo)*95]),line=p.map(([x,y],i)=>{if(!i)return`M${x},${y}`;const[a,b]=p[i-1],c=(a+x)/2;return`C${c},${b} ${c},${y} ${x},${y}`}).join(''),end=p.at(-1),date=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});
+ $('chart').innerHTML=`<svg viewBox="0 0 320 140" role="img" aria-label="7-day average trend"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1bf9d2" stop-opacity=".25"/><stop offset="1" stop-color="#1bf9d2" stop-opacity="0"/></linearGradient><path d="${line}L${end[0]},115L48,115Z" fill="url(#g)"/><path d="${line}" fill="none" stroke="#1bf9d2" stroke-width="2.5"/><circle cx="${end[0]}" cy="${end[1]}" r="5" fill="#17172e" stroke="#1bf9d2" stroke-width="2.5"/><g fill="#9a9ab5" font-size="10"><text x="0" y="18">${hi.toFixed(1)}</text><text x="0" y="112">${lo.toFixed(1)}</text><text x="48" y="134">${date(d[0].t)}</text><text x="312" y="134" text-anchor="end">${date(d.at(-1).t)}</text></g></svg>`}
 
-function trends(){const L=S.log,now=Date.now();let out='';
- for(const[k,n]of[['w','Weight (kg)'],['bf','Body fat (%)'],['waist','Waist (cm)']]){const d=L.filter(e=>e[k]);if(d.length<2||S.hide)continue;
-  const avg=d.map(e=>{const a=d.filter(o=>o.t<=e.t&&o.t>e.t-7*DAY);return a.reduce((s,o)=>s+o[k],0)/a.length});
-  const lo=Math.min(...avg)-1,hi=Math.max(...avg)+1,t0=d[0].t,span=d.at(-1).t-t0||1;
-  const pts=avg.map((v,i)=>`${10+(d[i].t-t0)/span*300},${110-(v-lo)/(hi-lo)*90}`).join(' ');
-  out+=`<p>${n}, 7-day average: ${avg.at(-1).toFixed(1)}</p><svg viewBox="0 0 320 120"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="3"/></svg>`}
- $('chart').innerHTML=out;
- const ws=L.filter(e=>e.w&&e.t>now-28*DAY);let msg='Log weight and scan weekly. Trends need a few weeks.';
+function remind(){const since=S.backupAt||Math.min(...S.log.map(e=>e.t)),now=Date.now();
+ $('remind').hidden=!(S.log.length&&now-since>=7*DAY&&now>=(S.snooze||0));
+ const n=S.backupAt?Math.floor((now-S.backupAt)/DAY):null;$('last').textContent=n===null?'No backup saved yet.':n<1?'Last backup: today.':`Last backup: ${n} day${n>1?'s':''} ago.`}
+function render(){if(!S.p)return;remind();$('hide').checked=S.hide;chart();trends();
+ const all=sorted(),ws=daily(all.filter(e=>e.w)),w=weight(),first=ws[0]?.w??w,diff=w-first,e=[...all].reverse().find(e=>e.bf),hm=S.p.h/100,n=x=>S.hide?'••':x;
+ $('now').innerHTML=`<div class="row"><div><b>${n(first.toFixed(1))}</b> kg<br><small>Start</small></div><div><span class="big">${n(w.toFixed(1))}</span> kg</div><div style="text-align:right"><b>${n((diff>0?'+':'')+diff.toFixed(1))}</b> kg<br><small>Change</small></div></div>`;
+ if(!e)$('res').innerHTML='No scan yet. Tap Scan body to get your first estimate.';
+ else{const recent=all.filter(o=>o.bf&&o.t>e.t-28*DAY).slice(-3),bf=med(recent.map(o=>o.bf)),fm=e.w*bf/100,lm=e.w-fm;$('res').innerHTML=S.hide?'Numbers are hidden.':`<b>${bf.toFixed(0)}%</b> body fat<br><small>Likely ${Math.max(3,bf-e.r).toFixed(0)}–${Math.min(60,bf+e.r).toFixed(0)}%. ${recent.length>1?'Middle value of your last '+recent.length+' scans.':'Scan weekly for a steadier number.'}${S.cal.waist?'':' Calibrate with a tape to improve camera results.'}</small><p>Waist ${e.waist.toFixed(0)} cm, hip ${e.hip.toFixed(0)} cm, neck ${e.neck.toFixed(0)} cm<br>Fat ${fm.toFixed(1)} kg, lean ${lm.toFixed(1)} kg<br>FFMI ${(lm/hm**2).toFixed(1)}, waist-to-height ${(e.waist/S.p.h).toFixed(2)}</p>`}
+ const bmi=w/hm**2,col=v=>v<18.5?'#5ab4ff':v<25?'#1bf9d2':v<30?'#ffd23f':'#ff5068',at=Math.round(Math.min(1,Math.max(0,(bmi-15)/25))*39);
+ $('bmi').hidden=S.hide;$('bmi').innerHTML=`<b>${bmi.toFixed(1)}</b> BMI, ${bmi<18.5?'under':bmi<25?'within':'above'} the 18.5–25 range<div class="bmi">${Array.from({length:40},(_,i)=>`<i class="${i===at?'at':''}" style="background:${col(15+i*25/39)}"></i>`).join('')}</div><small class="row"><span>15</span><span>40</span></small>`;
+ $('hist').innerHTML=ws.map((e,i)=>{const d=i?e.w-ws[i-1].w:0;return`<div class="card row"><div><small>${new Date(e.t).toLocaleDateString()}</small><br><span style="color:${d>0?'var(--red)':'var(--teal)'}">${S.hide?'':d>0?'↑ '+d.toFixed(1)+' kg':d<0?'↓ '+(-d).toFixed(1)+' kg':'No change'}</span></div><div><b>${n(e.w.toFixed(1))}</b> kg</div></div>`}).reverse().slice(0,5).join('')}
+
+function trends(){const now=Date.now(),ws=sorted().filter(e=>e.w&&e.t>now-28*DAY);let msg='Log weight and scan weekly. Trends need a few weeks.';
  if(ws.length>2&&ws.at(-1).t-ws[0].t>=21*DAY){const wk=(ws.at(-1).w-ws[0].w)/ws[0].w/((ws.at(-1).t-ws[0].t)/(7*DAY));
   msg=wk<-.01?'Weight is falling over 1% a week. That raises the risk of muscle loss. Consider easing up and talking to a professional.':'Your 4-week weight change is within a steady range.'}
- $('insight').textContent=msg}
+ $('insight').textContent=S.hide?'':msg}
+$('metric').onchange=$('range').onchange=chart;
+$('gear').onclick=()=>show('settings');$('back').onclick=()=>show('home');
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('logw').onclick=()=>{const w=weight();$('wd').value=$('wd').max=today();$('wr').min=Math.max(30,w-10);$('wr').max=Math.min(300,w+10);$('wr').value=$('wn').value=w.toFixed(1);$('sheet').showModal()};
+$('wr').oninput=()=>$('wn').value=(+$('wr').value).toFixed(1);$('wn').oninput=()=>$('wr').value=$('wn').value;$('x').onclick=()=>$('sheet').close();
+$('wsave').onclick=()=>{const w=+$('wn').value,d=$('wd').value;if(!ok(w,30,300)||!d||d>today())return alert('Enter a weight in kg and a date up to today.');
+ const t=d===today()?Date.now():new Date(d+'T12:00').getTime();S.log=S.log.filter(e=>e.bf||day(e.t)!==day(t));S.log.push({t,w});save();$('sheet').close();render()};
 
 $('save').onclick=()=>{const p={h:+$('h').value,age:+$('age').value,sex:$('sex').value,w:+$('w').value};
  if(!$('adult').checked||!ok(p.age,18,100))return alert('Tapeline is for adults 18 and over.');
  if(!ok(p.h,120,230)||!ok(p.w,30,300))return alert('Check your height and weight.');S.p=p;S.log.push({t:Date.now(),w:p.w});save();show('home')};
-$('logw').onclick=()=>{const w=+$('w2').value;if(!ok(w,30,300))return alert('Enter a weight in kg.');S.log.push({t:Date.now(),w});$('w2').value='';save();render()};
 const typed=()=>({neck:+$('neck').value,waist:+$('waist').value,hip:+$('hip').value});
 $('manual').onclick=()=>estimate(typed(),'tape');
 $('calib').onclick=()=>{const t=typed();if(!S.raw)return alert('Do a camera scan first, then measure with tape right after.');
- for(const k in t){const c=t[k]/S.raw[k];if(ok(c,.7,1.4))S.cal[k]=c}save();alert('Calibration saved for your next scans.')};
-$('edit').onclick=()=>{for(const k of['h','age','sex','w'])$(k).value=S.p[k];document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='setup'))};
+ let n=0;for(const k in t){const c=t[k]/S.raw[k];if(ok(c,.7,1.4)){S.cal[k]=S.cal[k]?(S.cal[k]+c)/2:c;n++}}if(!n)return alert('Enter your tape measurements first.');save();alert('Calibration saved for your next scans.')};
+$('edit').onclick=()=>{for(const k of['h','age','sex','w'])$(k).value=S.p[k];$('w').value=weight();$('adult').checked=true;$('act').style.display='none';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='setup'))};
 $('hide').onchange=e=>{S.hide=e.target.checked;save();render()};
 function dl(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
-$('json').onclick=()=>dl('tapeline-backup.json',JSON.stringify(S));
+$('json').onclick=$('bk').onclick=()=>{S.backupAt=Date.now();save();dl('tapeline-backup.json',JSON.stringify(S));render()};
+$('later').onclick=()=>{S.snooze=Date.now()+DAY;save();render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});setInterval(()=>{if(S.p&&!run)remind()},36e5);
 $('csv').onclick=()=>dl('tapeline.csv','date,weight,bodyfat,waist,neck,hip\n'+S.log.map(e=>[new Date(e.t).toISOString(),e.w,e.bf,e.waist,e.neck,e.hip].join()).join('\n'));
 $('imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()),num=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>Number.isFinite(v)));
  if(!d.p||!ok(d.p.age,18,100)||!ok(d.p.h,120,230)||!ok(d.p.w,30,300))throw 0;
- S={p:{...num(d.p),sex:d.p.sex==='f'?'f':'m'},log:d.log.map(num).filter(e=>e.t),cal:num(d.cal),raw:null,hide:!!d.hide};save();show('home')}catch{alert('That file is not a Tapeline backup.')}};
+ S={v:2,backupAt:Date.now(),p:{...num(d.p),sex:d.p.sex==='f'?'f':'m'},log:d.log.map(num).filter(e=>e.t),cal:d.v===2?num(d.cal):{},raw:null,hide:!!d.hide};save();show('home')}catch{alert('That file is not a Tapeline backup.')}};
 let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);location.reload()};
 
 /* camera scan */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-let model,stream,run=false,shots,buf,prev,since,bad,pause,started,timerAt,tilt=null,lock;
+let session=0,smooth,model,stream,run=false,shots,buf,prev,since,bad,pause,started,timerAt,tilt=null,lock;
 addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(g?.y!=null)tilt=Math.acos(Math.min(1,Math.abs(g.y)/Math.hypot(g.x,g.y,g.z)))*180/Math.PI});
 async function load(){if(model)return;const{FilesetResolver,PoseLandmarker}=await import(CDN+'/vision_bundle.mjs');
  model=await PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(CDN+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO',outputSegmentationMasks:true})}
-$('scan').onclick=async()=>{const last=[...S.log].reverse().find(e=>e.bf);
- if(last&&new Date(last.t).toDateString()===new Date().toDateString())return alert('You already have a result today. Weekly scans give the best trend.');
+$('scan').onclick=async()=>{const id=++session;
  let step='camera';
- try{DeviceMotionEvent?.requestPermission?.().catch(()=>{});$('cam').style.display='block';say('Loading. Prop the phone upright at hip height.');
+ try{window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});$('cam').style.display='block';say('Loading. Prop the phone upright at hip height.');
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
-  $('v').srcObject=stream;await $('v').play();step='model';say('Downloading the AI model. Please wait.');await load();step='screen';lock=await navigator.wakeLock?.request('screen').catch(()=>null);
-  shots={front:[],side:[]};buf=[];prev=since=bad=timerAt=null;pause=0;started=performance.now();run=true;$('timer').hidden=true;requestAnimationFrame(loop)
- }catch(e){stop();const why={NotAllowedError:'Camera permission is blocked. Allow it in your browser site settings.',NotFoundError:'No camera was found on this device.',NotReadableError:'Another app is using the camera. Close it and try again.'}[e.name]
+  $('v').srcObject=stream;await $('v').play();if(id!==session)return stop();step='model';say('Downloading the AI model. Please wait.');await load();if(id!==session)return;step='screen';lock=await navigator.wakeLock?.request('screen').catch(()=>null);
+  shots={front:[],side:[]};buf=[];smooth=null;prev=since=bad=timerAt=null;pause=0;started=performance.now();run=true;$('timer').hidden=true;requestAnimationFrame(loop)
+ }catch(e){if(id!==session)return;stop();const why={NotAllowedError:'Camera permission is blocked. Allow it in your browser site settings.',NotFoundError:'No camera was found on this device.',NotReadableError:'Another app is using the camera. Close it and try again.'}[e.name]
   ||(!navigator.mediaDevices?'This browser blocks the camera here. Open the https link in Chrome or Safari.':step==='model'?'The AI model did not download or start. Check your internet and any ad blocker.':'Could not start.');
   alert(why+'\n\nStep: '+step+'\nDetail: '+e.name+': '+e.message)}};
-function stop(){run=false;stream?.getTracks().forEach(t=>t.stop());lock?.release();$('cam').style.display='none';speechSynthesis?.cancel()}
-$('stop').onclick=stop;$('timer').onclick=()=>{timerAt=performance.now()+1e4;say('Get in position. Photo in 10 seconds.')};
+function stop(){session++;run=false;stream?.getTracks().forEach(t=>t.stop());lock?.release();$('cam').style.display='none';speechSynthesis?.cancel()}
+$('stop').onclick=stop;document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('cam').style.display==='block')stop()});$('timer').onclick=()=>{timerAt=performance.now()+1e4;say('Get in position. Photo in 10 seconds.')};
 
 function outline(W,H,side,color){const s=H*.8/100,X=x=>W/2+x*s,Y=y=>H*.1+y*s;
  const P=side?[[-4,15],[-7,30],[-5,45],[-8,55],[-4,75],[-4,98],[7,98],[4,75],[6,55],[5,43],[7,28],[4,15]]
  :[[-4,15],[-13,19],[-22,48],[-18,50],[-10,29],[-8,42],[-11,53],[-12,98],[-6,98],[0,58],[6,98],[12,98],[11,53],[8,42],[10,29],[18,50],[22,48],[13,19],[4,15]];
  $('ov').setAttribute('viewBox',`0 0 ${W} ${H}`);$('ov').innerHTML=`<g stroke="${color}"><ellipse cx="${X(0)}" cy="${Y(7)}" rx="${5*s}" ry="${7*s}"/><path d="M${P.map(([x,y])=>X(x)+' '+Y(y)).join('L')}Z"/></g>`}
 
-function analyse(res,W,H){const lm=res.landmarks[0],mask=res.segmentationMasks?.[0];if(!lm||!mask)return{err:'Step into view'};
- const P=lm.map(p=>({x:p.x*W,y:p.y*H,v:p.visibility})),mw=mask.width,mh=mask.height,a=mask.getAsFloat32Array();
- const row=y=>{y|=0;for(let x=0;x<mw;x++)if(a[y*mw+x]>.5)return true;return false};
+function analyse(res,W,H){const lm=res.landmarks[0],mask=res.segmentationMasks?.[0];if(!lm||!mask){smooth=null;return{err:'Step into view'}}
+ const P=lm.map((p,i)=>{const q={x:p.x*W,y:p.y*H,v:p.visibility},o=smooth?.[i];return o?{x:o.x*.4+q.x*.6,y:o.y*.4+q.y*.6,v:q.v}:q});smooth=P;
+ const mw=mask.width,mh=mask.height,a=mask.getAsFloat32Array();
+ // A row counts as body only with a few pixels set, so specks do not stretch the height.
+ const row=y=>{let n=0;for(let x=0;x<mw;x++)if(a[y*mw+x]>.5&&++n>2)return true;return false};
  let top=0,bot=mh-1;while(top<bot&&!row(top))top++;while(bot>top&&!row(bot))bot--;
  const tall=(bot-top)/mh,sx=(P[11].x+P[12].x)/2,sy=(P[11].y+P[12].y)/2,hx=(P[23].x+P[24].x)/2,hy=(P[23].y+P[24].y)/2,torso=hy-sy,mouth=(P[9].y+P[10].y)/2;
- const d=(i,j)=>Math.abs(P[i].x-P[j].x),side=shots.front.length>=3;
+ const d=(i,j)=>Math.abs(P[i].x-P[j].x),side=shots.front.length>=3,feet=side?P[27].v>.5||P[28].v>.5:P[27].v>.5&&P[28].v>.5;
  let err=null;
- if(tilt!==null&&tilt>3)err='Stand the phone straight';
- else if(top<mh*.02||bot>mh*.98||P[27].v<.5&&P[28].v<.5)err='Step back. Show head and feet';
- else if(tall<.65)err='Come a little closer';else if(tall>.9)err='Step back a little';
- else if(Math.abs(hx-W/2)>W*.1)err='Move to the middle';
+ if(tilt!==null&&tilt>7)err='Stand the phone straight';
+ else if(top<mh*.02||bot>mh*.98||!feet)err='Step back. Show head and feet';
+ else if([11,12,23,24].every(i=>P[i].v<.5))err='Show your whole body';
+ else if(tall<.6)err='Come a little closer';else if(tall>.92)err='Step back a little';
+ else if(Math.abs(hx-W/2)>W*.14)err='Move to the middle';
  else if(!side&&d(11,12)<torso*.5)err='Face the camera';
- else if(!side&&d(27,28)<H*tall*.09)err='Move your feet apart';
- else if(!side&&(d(15,23)<d(11,12)*.2||d(16,24)<d(11,12)*.2))err='Move your arms out slightly';
- else if(side&&d(11,12)>torso*.25)err='Turn fully sideways';
- const cm=S.p.h/((bot-top)/mh*H);
- const width=(y,x)=>{const r=Math.min(mh-1,Math.max(0,y/H*mh|0)),c=x/W*mw|0,on=i=>a[r*mw+i]>.5;if(!on(c))return NaN;let l=c,q=c;while(l>0&&on(l-1))l--;while(q<mw-1&&on(q+1))q++;return(q-l+1)/mw*W*cm};
- const neckY=mouth+(sy-mouth)*.55,waistY=sy+torso*(S.p.sex==='f'?.65:.8),hipY=hy+torso*.05;
- return{err,P,side,m:{neck:width(neckY,sx),waist:width(waistY,(sx+hx)/2),hip:width(hipY,hx)}}}
+ else if(!side&&d(27,28)<H*tall*.08)err='Move your feet apart';
+ else if(side&&d(11,12)>torso*.3)err='Turn fully sideways';
+ const cm=S.p.h/(tall*H);
+ // x position of an arm at height y, or null if the arm does not cross it.
+ const arm=(ids,y)=>{for(let i=1;i<ids.length;i++){const p=P[ids[i-1]],q=P[ids[i]];if((y-p.y)*(y-q.y)<=0&&p.y!==q.y)return p.x+(q.x-p.x)*(y-p.y)/(q.y-p.y)}return null};
+ const width=(y,x)=>{const r=Math.min(mh-1,Math.max(0,y/H*mh|0)),c=Math.min(mw-1,Math.max(0,x/W*mw|0)),on=i=>a[r*mw+i]>.5;if(!on(c))return NaN;let l=c,q=c;while(l>0&&on(l-1))l--;while(q<mw-1&&on(q+1))q++;
+  if(!side)for(const ids of[[11,13,15],[12,14,16]]){const ax=arm(ids,y);if(ax!==null&&ax>=l/mw*W&&ax<=(q+1)/mw*W)return NaN}
+  const edge=(i,j)=>j<0||j>=mw?0:(a[r*mw+i]-.5)/(a[r*mw+i]-a[r*mw+j]);
+  return(q-l+edge(l,l-1)+edge(q,q+1))/mw*W*cm};
+ // Search several rows around each site instead of trusting one row.
+ const band=(y0,y1,x,pick)=>{const v=[];for(let i=0;i<9;i++){const w=width(y0+(y1-y0)*i/8,x);if(Number.isFinite(w))v.push(w)}
+  if(v.length<6)return NaN;v.sort((p,q)=>p-q);return pick==='min'?v[1]:pick==='max'?v[v.length-2]:med(v)};
+ const female=S.p.sex==='f',nk=sy-mouth,wx=(sx+hx)/2;
+ const m={neck:band(mouth+nk*.35,mouth+nk*.75,sx,'min'),waist:female?band(sy+torso*.5,sy+torso*.8,wx,'min'):band(sy+torso*.75,sy+torso*.85,wx),hip:band(hy-torso*.05,hy+torso*.2,hx,'max')};
+ if(!err&&!Object.values(m).every(Number.isFinite))err=side?'Hold your arms at your sides':'Move your arms away from your body';
+ return{err,P,m}}
 
 // Always analyse and show a tall 9:16 picture, even if the camera sends a wide one.
 function tallFrame(){const v=$('v'),c=$('frame'),vw=v.videoWidth,vh=v.videoHeight,w=Math.round(Math.min(vw,vh*9/16)),h=Math.round(Math.min(vh,vw*16/9));
  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
  c.getContext('2d').drawImage(v,(vw-w)/2,(vh-h)/2,w,h,0,0,w,h);return c}
-function loop(now){if(!run)return;if(!$('v').videoWidth)return requestAnimationFrame(loop);const v=tallFrame(),W=v.width,H=v.height;
+const tiny=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true});
+function loop(now){if(!run)return;if(!$('v').videoWidth)return requestAnimationFrame(loop);
+ try{const v=tallFrame(),W=v.width,H=v.height,side=shots.front.length>=3;
  const res=model.detectForVideo(v,now),r=analyse(res,W,H);res.close?.();
- const side=shots.front.length>=3;
- if(now<pause){outline(W,H,side,'#fff');return requestAnimationFrame(loop)}
- let err=r.err;const ids=[11,12,23,24,27,28];
- if(!err){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(v,0,0,16,16);const px=g.getImageData(0,0,16,16).data;let l=0;for(let i=0;i<px.length;i+=4)l+=(px[i]+px[i+1]+px[i+2])/3;l/=256;if(l<60)err='Add more light';else if(l>215)err='Too bright';
-  if(!err&&prev&&ids.reduce((s,i)=>s+Math.hypot(r.P[i].x-prev[i].x,r.P[i].y-prev[i].y),0)/6>H*.005)err='Hold still'}
+ const next=c=>{outline(W,H,shots.front.length>=3,c);requestAnimationFrame(loop)};
+ if(now<pause){prev=null;return next('#fff')}
+ if(timerAt&&now<timerAt){say('Photo in '+Math.ceil((timerAt-now)/1000));return next('#fff')}
+ let err=r.err;
+ if(!err){tiny.drawImage(v,0,0,16,16);const px=tiny.getImageData(0,0,16,16).data;let l=0;for(let i=0;i<px.length;i+=4)l+=(px[i]+px[i+1]+px[i+2])/3;l/=256;if(l<60)err='Add more light';else if(l>220)err='Too bright';
+  else if(!timerAt&&prev&&[11,12,23,24].reduce((s,i)=>s+Math.hypot(r.P[i].x-prev[i].x,r.P[i].y-prev[i].y),0)/4>H*.008)err='Hold still'}
  prev=r.P;
- const forced=timerAt&&r.m;if(forced)err=now<timerAt?'Timer running':null;
- if(err){bad??=now;if(now-bad>300||forced){since=null;buf=[];say(err)}}
- else{bad=null;since??=now;if(!forced)say('Hold still. '+Math.max(1,3-((now-since)/1000|0)));
-  if(forced||now-since>2000)buf.push(r.m);
-  if((forced||now-since>3000)&&buf.length>=5){const list=shots[side?'side':'front'],m={};
-   for(const k of['neck','waist','hip']){const a=buf.map(o=>o[k]).filter(Number.isFinite);m[k]=a.length?med(a):NaN}
-   list.push(m);buf=[];since=timerAt=null;pause=now+4000;started=now+4000;$('timer').hidden=true;navigator.vibrate?.(200);
+ if(err){bad??=now;if(now-bad>400){since=null;buf=[];say(err)}}
+ else{bad=null;since??=now;say('Hold still');
+  if(now-since>800)buf.push(r.m);
+  if(now-since>2500&&buf.length>=8){const m={};let steady=true;
+   for(const k of['neck','waist','hip']){const a=buf.map(o=>o[k]).sort((x,y)=>x-y);m[k]=med(a);if(k!=='neck'&&(a[a.length*3>>2]-a[a.length>>2])/m[k]>.08)steady=false}
+   buf=[];since=null;pause=now+3000;started=pause;
+   if(!steady){say('That was unsteady. Try again.');return next('#f4c20d')}
+   timerAt=null;shots[side?'side':'front'].push(m);$('timer').hidden=true;navigator.vibrate?.(200);
    if(shots.side.length>=3)return finish();
-   say(shots.front.length===3&&!shots.side.length?'Front done. Now turn sideways.':'Got it. Relax and reset.')}}
- outline(W,H,shots.front.length>=3,!err?'#3ddc84':r.m?'#f4c20d':'#ff5a52');
- if(now-started>3e4)$('timer').hidden=false;requestAnimationFrame(loop)}
+   say(shots.front.length===3&&!shots.side.length?'Front done. Now turn sideways.':`Got it. ${shots.front.length+shots.side.length} of 6.`)}}
+ if(now-started>2e4)$('timer').hidden=false;next(err?(r.m?'#f4c20d':'#ff5068'):'#1bf9d2')
+ }catch(e){stop();alert('The scan stopped: '+e.message)}}
 
 function finish(){stop();const raw={},m={};
  for(const k of['neck','waist','hip']){const a=med(shots.front.map(s=>s[k]))/2,b=med(shots.side.map(s=>s[k]))/2;
