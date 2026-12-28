@@ -14,7 +14,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);b
 nav button{flex:1;background:none;color:var(--mute);margin:0}nav button.on{color:var(--ink);box-shadow:inset 0 4px var(--tape)}
 p.m{color:var(--mute)}
 #cam{position:fixed;inset:0;background:#000;z-index:9;display:none}
-#mir{position:absolute;inset:0;transform:scaleX(-1)}#mir video,#mir svg{position:absolute;width:100%;height:100%;object-fit:contain}
+#mir{position:absolute;inset:0;transform:scaleX(-1)}#mir video,#mir svg,#mir canvas{position:absolute;width:100%;height:100%;object-fit:contain}#mir video{opacity:0}
 #msg{position:absolute;top:env(safe-area-inset-top);left:0;right:0;padding:16px;text-align:center;font:700 1.7rem system-ui;color:#fff;background:#000a}
 #bar{position:absolute;bottom:12px;left:12px;right:12px}
 #chart svg{width:100%;background:var(--card);margin-bottom:8px}
@@ -32,7 +32,7 @@ p.m{color:var(--mute)}
 <button id="json">Export backup</button><button id="csv">Export CSV</button><label>Import backup<input id="imp" type="file" accept=".json"></label><button id="wipe">Delete all data</button><p id="sure" class="m"></p></section>
 </main>
 <nav><button data-t="home">Home</button><button data-t="trends">Trends</button><button data-t="settings">Settings</button></nav>
-<div id="cam"><div id="mir"><video id="v" playsinline muted></video><svg id="ov" fill="none" stroke-width="6"></svg></div><div id="msg"></div><div id="bar"><button id="stop">Stop</button><button id="timer" hidden>Use 10 s timer</button></div></div>
+<div id="cam"><div id="mir"><video id="v" playsinline muted></video><canvas id="frame"></canvas><svg id="ov" fill="none" stroke-width="6"></svg></div><div id="msg"></div><div id="bar"><button id="stop">Stop</button><button id="timer" hidden>Use 10 s timer</button></div></div>
 <script>addEventListener('error',e=>{const p=document.createElement('p');p.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;margin:0;padding:8px;background:#b00;color:#fff';p.textContent='Error: '+e.message;document.body.append(p)})</script>
 <script type="module">
 const $=i=>document.getElementById(i),DAY=864e5,KEY='tapeline';
@@ -100,7 +100,7 @@ $('scan').onclick=async()=>{const last=[...S.log].reverse().find(e=>e.bf);
  if(last&&new Date(last.t).toDateString()===new Date().toDateString())return alert('You already have a result today. Weekly scans give the best trend.');
  let step='camera';
  try{DeviceMotionEvent?.requestPermission?.().catch(()=>{});$('cam').style.display='block';say('Loading. Prop the phone upright at hip height.');
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}}});
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
   $('v').srcObject=stream;await $('v').play();step='model';say('Downloading the AI model. Please wait.');await load();step='screen';lock=await navigator.wakeLock?.request('screen').catch(()=>null);
   shots={front:[],side:[]};buf=[];prev=since=bad=timerAt=null;pause=0;started=performance.now();run=true;$('timer').hidden=true;requestAnimationFrame(loop)
  }catch(e){stop();const why={NotAllowedError:'Camera permission is blocked. Allow it in your browser site settings.',NotFoundError:'No camera was found on this device.',NotReadableError:'Another app is using the camera. Close it and try again.'}[e.name]
@@ -134,7 +134,11 @@ function analyse(res,W,H){const lm=res.landmarks[0],mask=res.segmentationMasks?.
  const neckY=mouth+(sy-mouth)*.55,waistY=sy+torso*(S.p.sex==='f'?.65:.8),hipY=hy+torso*.05;
  return{err,P,side,m:{neck:width(neckY,sx),waist:width(waistY,(sx+hx)/2),hip:width(hipY,hx)}}}
 
-function loop(now){if(!run)return;const v=$('v'),W=v.videoWidth,H=v.videoHeight;
+// Always analyse and show a tall 9:16 picture, even if the camera sends a wide one.
+function tallFrame(){const v=$('v'),c=$('frame'),vw=v.videoWidth,vh=v.videoHeight,w=Math.round(Math.min(vw,vh*9/16)),h=Math.round(Math.min(vh,vw*16/9));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ c.getContext('2d').drawImage(v,(vw-w)/2,(vh-h)/2,w,h,0,0,w,h);return c}
+function loop(now){if(!run)return;if(!$('v').videoWidth)return requestAnimationFrame(loop);const v=tallFrame(),W=v.width,H=v.height;
  const res=model.detectForVideo(v,now),r=analyse(res,W,H);res.close?.();
  const side=shots.front.length>=3;
  if(now<pause){outline(W,H,side,'#fff');return requestAnimationFrame(loop)}
