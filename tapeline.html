@@ -1,0 +1,162 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tapeline</title><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAACFUlEQVR4nO3csQ3CMBBAUUBpmYEJ2IuRmCcrMEF2yABpqfMlLJL3OldnS18u77rO9wvsdRt9Af6bgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk0+9HPl7P7+Py/hxv4pChQ57pByIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiGT/fqCT7L85wzPLRD8QiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQbUVMeRz7VMZsAAAAASUVORK5CYII=">
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#132a3a;--mute:#536875;--tape:#f4c20d;--line:#cdd8de;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1d27;--card:#172a37;--ink:#eaf1f4;--mute:#9db1bd;--line:#2d4555;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:80px}
+main{max-width:640px;margin:auto;padding:20px}section{display:none}section.on{display:block}
+h1{font-size:1.5rem}.big{font:700 3.6rem/1 "Arial Narrow",system-ui;margin:8px 0}
+.tape{height:22px;background:repeating-linear-gradient(90deg,#132a3a 0 2px,transparent 2px 10px) bottom/100% 10px no-repeat,var(--tape);position:relative;margin:12px 0}
+.tape i{position:absolute;top:-4px;bottom:-4px;background:#132a3a44;border:3px solid var(--ink)}
+label{display:block;margin:10px 0}input,select{display:block;width:100%;padding:10px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+button{font:600 1rem system-ui;padding:12px 16px;border:0;border-radius:6px;background:var(--tape);color:#132a3a;margin:4px 4px 4px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mute);margin:0}nav button.on{color:var(--ink);box-shadow:inset 0 4px var(--tape)}
+p.m{color:var(--mute)}
+#cam{position:fixed;inset:0;background:#000;z-index:9;display:none}
+#mir{position:absolute;inset:0;transform:scaleX(-1)}#mir video,#mir svg{position:absolute;width:100%;height:100%;object-fit:contain}
+#msg{position:absolute;top:env(safe-area-inset-top);left:0;right:0;padding:16px;text-align:center;font:700 1.7rem system-ui;color:#fff;background:#000a}
+#bar{position:absolute;bottom:12px;left:12px;right:12px}
+#chart svg{width:100%;background:var(--card);margin-bottom:8px}
+</style></head><body><main>
+<section id="setup"><h1>Set up Tapeline</h1><p class="m">Your data stays on this device. This is an estimate for tracking trends, not medical advice. Not for use during pregnancy.</p>
+<label>Height (cm)<input id="h" type="number" min="120" max="230"></label><label>Age<input id="age" type="number" min="18" max="100"></label>
+<label>Sex used by the formulas<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
+<label>Weight (kg)<input id="w" type="number" min="30" max="300" step="0.1"></label>
+<label><input id="adult" type="checkbox">I am 18 or older</label><button id="save">Save profile</button></section>
+<section id="home"><h1>Latest estimate</h1><div id="res"></div><button id="scan">Start camera scan</button>
+<label>Today's weight (kg)<input id="w2" type="number" step="0.1"></label><button id="logw">Save weight</button>
+<details><summary>Enter tape measurements instead</summary><label>Neck (cm)<input id="neck" type="number"></label><label>Waist (cm)<input id="waist" type="number"></label><label>Hip (cm)<input id="hip" type="number"></label><button id="manual">Calculate</button><button id="calib">Calibrate camera to these</button></details></section>
+<section id="trends"><h1>Trends</h1><p id="insight"></p><div id="chart"></div></section>
+<section id="settings"><h1>Settings</h1><button id="edit">Edit profile</button><label><input id="hide" type="checkbox">Hide body numbers</label>
+<button id="json">Export backup</button><button id="csv">Export CSV</button><label>Import backup<input id="imp" type="file" accept=".json"></label><button id="wipe">Delete all data</button><p id="sure" class="m"></p></section>
+</main>
+<nav><button data-t="home">Home</button><button data-t="trends">Trends</button><button data-t="settings">Settings</button></nav>
+<div id="cam"><div id="mir"><video id="v" playsinline muted></video><svg id="ov" fill="none" stroke-width="6"></svg></div><div id="msg"></div><div id="bar"><button id="stop">Stop</button><button id="timer" hidden>Use 10 s timer</button></div></div>
+<script>addEventListener('error',e=>{const p=document.createElement('p');p.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;margin:0;padding:8px;background:#b00;color:#fff';p.textContent='Error: '+e.message;document.body.append(p)})</script>
+<script type="module">
+const $=i=>document.getElementById(i),DAY=864e5,KEY='tapeline';
+let S={p:null,log:[],cal:{},raw:null,hide:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alert('Could not save. Export a backup.')}};
+const say=t=>{if($('msg').textContent===t)return;$('msg').textContent=t;speechSynthesis?.cancel();speechSynthesis?.speak(new SpeechSynthesisUtterance(t))};
+const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+const ok=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
+function show(t){if(!S.p)t='setup';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const weight=()=>[...S.log].reverse().find(e=>e.w)?.w??S.p.w;
+
+function estimate(m,src){const{h,age,sex}=S.p,f=sex==='f',w=weight(),L=Math.log10;
+ if(!ok(m.waist,40,200)||!ok(m.neck,20,70)||!ok(m.hip,50,200))return alert('Those measurements look wrong. Please check or rescan.');
+ const x=m.waist+(f?m.hip:0)-m.neck;
+ const navy=f?495/(1.29579-.35004*L(x)+.221*L(h))-450:495/(1.0324-.19077*L(x)+.15456*L(h))-450;
+ const rfm=64-20*h/m.waist+(f?12:0),bmi=1.2*w/(h/100)**2+.23*age-(f?0:10.8)-5.4;
+ const v=[navy,rfm,bmi],bf=Math.min(60,Math.max(3,.5*navy+.35*rfm+.15*bmi));
+ const r=4+(Math.max(...v)-Math.min(...v))/4+(src==='camera'&&!S.cal.waist?1:0);
+ S.log.push({t:Date.now(),w,bf,r,waist:m.waist,neck:m.neck,hip:m.hip});save();show('home')}
+
+function render(){if(!S.p)return;$('hide').checked=S.hide;const e=[...S.log].reverse().find(e=>e.bf);
+ if(!e){$('res').innerHTML='<p>No scan yet. Start one below.</p>';return trends()}
+ const fm=e.w*e.bf/100,lm=e.w-fm,hm=S.p.h/100,lo=Math.max(3,e.bf-e.r),hi=Math.min(60,e.bf+e.r);
+ $('res').innerHTML=S.hide?'<p>Saved. Numbers are hidden.</p>':`<div class="big">${e.bf.toFixed(0)}%</div><p>Body fat, likely ${lo.toFixed(0)}–${hi.toFixed(0)}%</p><div class="tape"><i style="left:${lo/60*100}%;width:${(hi-lo)/60*100}%"></i></div><p>Waist ${e.waist.toFixed(0)} cm, hip ${e.hip.toFixed(0)} cm, neck ${e.neck.toFixed(0)} cm<br>Fat mass ${fm.toFixed(1)} kg, lean mass ${lm.toFixed(1)} kg<br>FFMI ${(lm/hm**2).toFixed(1)}, waist-to-height ${(e.waist/S.p.h).toFixed(2)}</p>`;trends()}
+
+function trends(){const L=S.log,now=Date.now();let out='';
+ for(const[k,n]of[['w','Weight (kg)'],['bf','Body fat (%)'],['waist','Waist (cm)']]){const d=L.filter(e=>e[k]);if(d.length<2||S.hide)continue;
+  const avg=d.map(e=>{const a=d.filter(o=>o.t<=e.t&&o.t>e.t-7*DAY);return a.reduce((s,o)=>s+o[k],0)/a.length});
+  const lo=Math.min(...avg)-1,hi=Math.max(...avg)+1,t0=d[0].t,span=d.at(-1).t-t0||1;
+  const pts=avg.map((v,i)=>`${10+(d[i].t-t0)/span*300},${110-(v-lo)/(hi-lo)*90}`).join(' ');
+  out+=`<p>${n}, 7-day average: ${avg.at(-1).toFixed(1)}</p><svg viewBox="0 0 320 120"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="3"/></svg>`}
+ $('chart').innerHTML=out;
+ const ws=L.filter(e=>e.w&&e.t>now-28*DAY);let msg='Log weight and scan weekly. Trends need a few weeks.';
+ if(ws.length>2&&ws.at(-1).t-ws[0].t>=21*DAY){const wk=(ws.at(-1).w-ws[0].w)/ws[0].w/((ws.at(-1).t-ws[0].t)/(7*DAY));
+  msg=wk<-.01?'Weight is falling over 1% a week. That raises the risk of muscle loss. Consider easing up and talking to a professional.':'Your 4-week weight change is within a steady range.'}
+ $('insight').textContent=msg}
+
+$('save').onclick=()=>{const p={h:+$('h').value,age:+$('age').value,sex:$('sex').value,w:+$('w').value};
+ if(!$('adult').checked||!ok(p.age,18,100))return alert('Tapeline is for adults 18 and over.');
+ if(!ok(p.h,120,230)||!ok(p.w,30,300))return alert('Check your height and weight.');S.p=p;S.log.push({t:Date.now(),w:p.w});save();show('home')};
+$('logw').onclick=()=>{const w=+$('w2').value;if(!ok(w,30,300))return alert('Enter a weight in kg.');S.log.push({t:Date.now(),w});$('w2').value='';save();render()};
+const typed=()=>({neck:+$('neck').value,waist:+$('waist').value,hip:+$('hip').value});
+$('manual').onclick=()=>estimate(typed(),'tape');
+$('calib').onclick=()=>{const t=typed();if(!S.raw)return alert('Do a camera scan first, then measure with tape right after.');
+ for(const k in t){const c=t[k]/S.raw[k];if(ok(c,.7,1.4))S.cal[k]=c}save();alert('Calibration saved for your next scans.')};
+$('edit').onclick=()=>{for(const k of['h','age','sex','w'])$(k).value=S.p[k];document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='setup'))};
+$('hide').onchange=e=>{S.hide=e.target.checked;save();render()};
+function dl(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
+$('json').onclick=()=>dl('tapeline-backup.json',JSON.stringify(S));
+$('csv').onclick=()=>dl('tapeline.csv','date,weight,bodyfat,waist,neck,hip\n'+S.log.map(e=>[new Date(e.t).toISOString(),e.w,e.bf,e.waist,e.neck,e.hip].join()).join('\n'));
+$('imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()),num=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>Number.isFinite(v)));
+ if(!d.p||!ok(d.p.age,18,100)||!ok(d.p.h,120,230)||!ok(d.p.w,30,300))throw 0;
+ S={p:{...num(d.p),sex:d.p.sex==='f'?'f':'m'},log:d.log.map(num).filter(e=>e.t),cal:num(d.cal),raw:null,hide:!!d.hide};save();show('home')}catch{alert('That file is not a Tapeline backup.')}};
+let armed;$('wipe').onclick=()=>{if(!armed){armed=1;$('sure').textContent='Tap Delete again to erase everything.';return}localStorage.removeItem(KEY);location.reload()};
+
+/* camera scan */
+const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+let model,stream,run=false,shots,buf,prev,since,bad,pause,started,timerAt,tilt=null,lock;
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(g?.y!=null)tilt=Math.acos(Math.min(1,Math.abs(g.y)/Math.hypot(g.x,g.y,g.z)))*180/Math.PI});
+async function load(){if(model)return;const{FilesetResolver,PoseLandmarker}=await import(CDN+'/vision_bundle.mjs');
+ model=await PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(CDN+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO',outputSegmentationMasks:true})}
+$('scan').onclick=async()=>{const last=[...S.log].reverse().find(e=>e.bf);
+ if(last&&new Date(last.t).toDateString()===new Date().toDateString())return alert('You already have a result today. Weekly scans give the best trend.');
+ let step='camera';
+ try{DeviceMotionEvent?.requestPermission?.().catch(()=>{});$('cam').style.display='block';say('Loading. Prop the phone upright at hip height.');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}}});
+  $('v').srcObject=stream;await $('v').play();step='model';say('Downloading the AI model. Please wait.');await load();step='screen';lock=await navigator.wakeLock?.request('screen').catch(()=>null);
+  shots={front:[],side:[]};buf=[];prev=since=bad=timerAt=null;pause=0;started=performance.now();run=true;$('timer').hidden=true;requestAnimationFrame(loop)
+ }catch(e){stop();const why={NotAllowedError:'Camera permission is blocked. Allow it in your browser site settings.',NotFoundError:'No camera was found on this device.',NotReadableError:'Another app is using the camera. Close it and try again.'}[e.name]
+  ||(!navigator.mediaDevices?'This browser blocks the camera here. Open the https link in Chrome or Safari.':step==='model'?'The AI model did not download or start. Check your internet and any ad blocker.':'Could not start.');
+  alert(why+'\n\nStep: '+step+'\nDetail: '+e.name+': '+e.message)}};
+function stop(){run=false;stream?.getTracks().forEach(t=>t.stop());lock?.release();$('cam').style.display='none';speechSynthesis?.cancel()}
+$('stop').onclick=stop;$('timer').onclick=()=>{timerAt=performance.now()+1e4;say('Get in position. Photo in 10 seconds.')};
+
+function outline(W,H,side,color){const s=H*.8/100,X=x=>W/2+x*s,Y=y=>H*.1+y*s;
+ const P=side?[[-4,15],[-7,30],[-5,45],[-8,55],[-4,75],[-4,98],[7,98],[4,75],[6,55],[5,43],[7,28],[4,15]]
+ :[[-4,15],[-13,19],[-22,48],[-18,50],[-10,29],[-8,42],[-11,53],[-12,98],[-6,98],[0,58],[6,98],[12,98],[11,53],[8,42],[10,29],[18,50],[22,48],[13,19],[4,15]];
+ $('ov').setAttribute('viewBox',`0 0 ${W} ${H}`);$('ov').innerHTML=`<g stroke="${color}"><ellipse cx="${X(0)}" cy="${Y(7)}" rx="${5*s}" ry="${7*s}"/><path d="M${P.map(([x,y])=>X(x)+' '+Y(y)).join('L')}Z"/></g>`}
+
+function analyse(res,W,H){const lm=res.landmarks[0],mask=res.segmentationMasks?.[0];if(!lm||!mask)return{err:'Step into view'};
+ const P=lm.map(p=>({x:p.x*W,y:p.y*H,v:p.visibility})),mw=mask.width,mh=mask.height,a=mask.getAsFloat32Array();
+ const row=y=>{y|=0;for(let x=0;x<mw;x++)if(a[y*mw+x]>.5)return true;return false};
+ let top=0,bot=mh-1;while(top<bot&&!row(top))top++;while(bot>top&&!row(bot))bot--;
+ const tall=(bot-top)/mh,sx=(P[11].x+P[12].x)/2,sy=(P[11].y+P[12].y)/2,hx=(P[23].x+P[24].x)/2,hy=(P[23].y+P[24].y)/2,torso=hy-sy,mouth=(P[9].y+P[10].y)/2;
+ const d=(i,j)=>Math.abs(P[i].x-P[j].x),side=shots.front.length>=3;
+ let err=null;
+ if(tilt!==null&&tilt>3)err='Stand the phone straight';
+ else if(top<mh*.02||bot>mh*.98||P[27].v<.5&&P[28].v<.5)err='Step back. Show head and feet';
+ else if(tall<.65)err='Come a little closer';else if(tall>.9)err='Step back a little';
+ else if(Math.abs(hx-W/2)>W*.1)err='Move to the middle';
+ else if(!side&&d(11,12)<torso*.5)err='Face the camera';
+ else if(!side&&d(27,28)<H*tall*.09)err='Move your feet apart';
+ else if(!side&&(d(15,23)<d(11,12)*.2||d(16,24)<d(11,12)*.2))err='Move your arms out slightly';
+ else if(side&&d(11,12)>torso*.25)err='Turn fully sideways';
+ const cm=S.p.h/((bot-top)/mh*H);
+ const width=(y,x)=>{const r=Math.min(mh-1,Math.max(0,y/H*mh|0)),c=x/W*mw|0,on=i=>a[r*mw+i]>.5;if(!on(c))return NaN;let l=c,q=c;while(l>0&&on(l-1))l--;while(q<mw-1&&on(q+1))q++;return(q-l+1)/mw*W*cm};
+ const neckY=mouth+(sy-mouth)*.55,waistY=sy+torso*(S.p.sex==='f'?.65:.8),hipY=hy+torso*.05;
+ return{err,P,side,m:{neck:width(neckY,sx),waist:width(waistY,(sx+hx)/2),hip:width(hipY,hx)}}}
+
+function loop(now){if(!run)return;const v=$('v'),W=v.videoWidth,H=v.videoHeight;
+ const res=model.detectForVideo(v,now),r=analyse(res,W,H);res.close?.();
+ const side=shots.front.length>=3;
+ if(now<pause){outline(W,H,side,'#fff');return requestAnimationFrame(loop)}
+ let err=r.err;const ids=[11,12,23,24,27,28];
+ if(!err){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(v,0,0,16,16);const px=g.getImageData(0,0,16,16).data;let l=0;for(let i=0;i<px.length;i+=4)l+=(px[i]+px[i+1]+px[i+2])/3;l/=256;if(l<60)err='Add more light';else if(l>215)err='Too bright';
+  if(!err&&prev&&ids.reduce((s,i)=>s+Math.hypot(r.P[i].x-prev[i].x,r.P[i].y-prev[i].y),0)/6>H*.005)err='Hold still'}
+ prev=r.P;
+ const forced=timerAt&&r.m;if(forced)err=now<timerAt?'Timer running':null;
+ if(err){bad??=now;if(now-bad>300||forced){since=null;buf=[];say(err)}}
+ else{bad=null;since??=now;if(!forced)say('Hold still. '+Math.max(1,3-((now-since)/1000|0)));
+  if(forced||now-since>2000)buf.push(r.m);
+  if((forced||now-since>3000)&&buf.length>=5){const list=shots[side?'side':'front'],m={};
+   for(const k of['neck','waist','hip']){const a=buf.map(o=>o[k]).filter(Number.isFinite);m[k]=a.length?med(a):NaN}
+   list.push(m);buf=[];since=timerAt=null;pause=now+4000;started=now+4000;$('timer').hidden=true;navigator.vibrate?.(200);
+   if(shots.side.length>=3)return finish();
+   say(shots.front.length===3&&!shots.side.length?'Front done. Now turn sideways.':'Got it. Relax and reset.')}}
+ outline(W,H,shots.front.length>=3,!err?'#3ddc84':r.m?'#f4c20d':'#ff5a52');
+ if(now-started>3e4)$('timer').hidden=false;requestAnimationFrame(loop)}
+
+function finish(){stop();const raw={},m={};
+ for(const k of['neck','waist','hip']){const a=med(shots.front.map(s=>s[k]))/2,b=med(shots.side.map(s=>s[k]))/2;
+  raw[k]=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));m[k]=raw[k]*(S.cal[k]||1)}
+ S.raw=raw;save();estimate(m,'camera')}
+show('home');
+</script></body></html>
